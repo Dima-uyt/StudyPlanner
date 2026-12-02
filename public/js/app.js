@@ -1185,7 +1185,7 @@
     const isEdit = Boolean(existing);
     const noSubjects = state.subjects.length === 0;
 
-    const close = ui.openModal({
+    ui.openModal({
       title: isEdit ? 'Редактирование задания' : 'Новое задание',
       bodyHtml: `
         <form id="modal-task-form" novalidate>
@@ -1259,7 +1259,7 @@
         <button type="button" class="btn btn-secondary" id="mt-cancel">Отмена</button>
         <button type="button" class="btn btn-primary" id="mt-save">Сохранить</button>
       `,
-      onMount: () => {
+      onMount: ({ close }) => {
         const subjectPicker = wireInlineSubjectPicker(noSubjects);
         document.getElementById('mt-cancel').onclick = close;
         document.querySelectorAll('#task-prio-seg [data-prio]').forEach((btn) => {
@@ -1344,6 +1344,8 @@
             ui.toast(isEdit ? 'Задание обновлено' : 'Задание создано!', 'success');
           } catch (err) {
             errBox.textContent = err.message;
+            errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            ui.toast(err.message, 'error');
           }
         }
 
@@ -1364,7 +1366,7 @@
       return d === 0 ? 7 : d;
     })();
 
-    const close = ui.openModal({
+    ui.openModal({
       title: isEdit ? 'Редактировать занятие' : 'Добавить занятие в расписание',
       bodyHtml: `
         <form id="modal-sched-form" novalidate>
@@ -1410,7 +1412,7 @@
         <button type="button" class="btn btn-secondary" id="ms-cancel">Отмена</button>
         <button type="button" class="btn btn-primary" id="ms-save">Сохранить</button>
       `,
-      onMount: () => {
+      onMount: ({ close }) => {
         const subjectPicker = wireInlineSubjectPicker(noSubjects);
         document.getElementById('ms-cancel').onclick = close;
 
@@ -1467,6 +1469,8 @@
             }
           } catch (err) {
             errBox.textContent = err.message;
+            errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            ui.toast(err.message, 'error');
           }
         }
 
@@ -1486,7 +1490,7 @@
     let color = existing?.color || COLOR_PRESETS[0];
     const isEdit = Boolean(existing);
 
-    const close = ui.openModal({
+    ui.openModal({
       title: isEdit ? 'Редактировать предмет' : 'Новый предмет',
       bodyHtml: `
         <form id="modal-subj-form" novalidate>
@@ -1511,7 +1515,7 @@
         <button type="button" class="btn btn-secondary" id="msub-cancel">Отмена</button>
         <button type="button" class="btn btn-primary" id="msub-save">Сохранить</button>
       `,
-      onMount: () => {
+      onMount: ({ close }) => {
         document.getElementById('msub-cancel').onclick = close;
         document.querySelectorAll('#subj-swatches [data-color]').forEach((btn) => {
           btn.onclick = () => {
@@ -1535,6 +1539,7 @@
             ui.toast(isEdit ? 'Предмет обновлён' : 'Предмет добавлен!', 'success');
           } catch (err) {
             errBox.textContent = err.message;
+            ui.toast(err.message, 'error');
           }
         }
 
@@ -1551,7 +1556,7 @@
     let color = existing?.color || COLOR_PRESETS[2];
     const isEdit = Boolean(existing);
 
-    const close = ui.openModal({
+    ui.openModal({
       title: isEdit ? 'Редактировать категорию' : 'Новая категория',
       bodyHtml: `
         <form id="modal-cat-form" novalidate>
@@ -1572,7 +1577,7 @@
         <button type="button" class="btn btn-secondary" id="mcat-cancel">Отмена</button>
         <button type="button" class="btn btn-primary" id="mcat-save">Сохранить</button>
       `,
-      onMount: () => {
+      onMount: ({ close }) => {
         document.getElementById('mcat-cancel').onclick = close;
         document.querySelectorAll('#cat-swatches [data-color]').forEach((btn) => {
           btn.onclick = () => {
@@ -1596,6 +1601,7 @@
             ui.toast(isEdit ? 'Категория обновлена' : 'Категория создана!', 'success');
           } catch (err) {
             errBox.textContent = err.message;
+            ui.toast(err.message, 'error');
           }
         }
 

@@ -110,14 +110,14 @@
 
   function confirmModal({ title, text, confirmText = 'Удалить', danger = true }) {
     return new Promise((resolve) => {
-      const close = openModal({
+      openModal({
         title,
         bodyHtml: `<p style="margin:0;color:var(--text-secondary)">${esc(text)}</p>`,
         footerHtml: `
           <button type="button" class="btn btn-secondary" id="cm-cancel">Отмена</button>
           <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="cm-ok">${esc(confirmText)}</button>
         `,
-        onMount: () => {
+        onMount: ({ close }) => {
           document.getElementById('cm-cancel').onclick = () => { close(); resolve(false); };
           document.getElementById('cm-ok').onclick = () => { close(); resolve(true); };
         },
