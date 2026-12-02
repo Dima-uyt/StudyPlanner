@@ -4,6 +4,7 @@ const {
   getIsoDayOfWeek,
   getStartOfWeek,
   getWeekParity,
+  normalizeTimeHHMM,
   parseLocalDate,
   parseTimeToMinutes,
   toDateOnly,
@@ -62,8 +63,8 @@ class ScheduleService {
       userId,
       subjectId: data.subjectId,
       dayOfWeek: Number(data.dayOfWeek),
-      startTime: data.startTime,
-      endTime: data.endTime,
+      startTime: normalizeTimeHHMM(data.startTime),
+      endTime: normalizeTimeHHMM(data.endTime),
       room: data.room || '',
       repeatType: data.repeatType || RepeatType.WEEKLY,
     });
@@ -81,8 +82,8 @@ class ScheduleService {
     item.update({
       subjectId: data.subjectId,
       dayOfWeek: data.dayOfWeek,
-      startTime: data.startTime,
-      endTime: data.endTime,
+      startTime: data.startTime !== undefined ? normalizeTimeHHMM(data.startTime) : undefined,
+      endTime: data.endTime !== undefined ? normalizeTimeHHMM(data.endTime) : undefined,
       room: data.room,
       repeatType: data.repeatType,
     });

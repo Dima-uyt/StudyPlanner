@@ -9,9 +9,17 @@ function toDateOnly(dateInput) {
 
 function parseTimeToMinutes(timeStr) {
   if (typeof timeStr !== 'string') return NaN;
-  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(timeStr.trim());
+  const match = /^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(timeStr.trim());
   if (!match) return NaN;
   return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function normalizeTimeHHMM(timeStr) {
+  const mins = parseTimeToMinutes(timeStr);
+  if (Number.isNaN(mins)) return timeStr;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
 function getIsoDayOfWeek(dateInput) {
@@ -58,6 +66,7 @@ function parseLocalDate(dateStr) {
 module.exports = {
   toDateOnly,
   parseTimeToMinutes,
+  normalizeTimeHHMM,
   getIsoDayOfWeek,
   getIsoWeekNumber,
   getWeekParity,

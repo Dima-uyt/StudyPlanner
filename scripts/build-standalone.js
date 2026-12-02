@@ -123,8 +123,14 @@ const localApiJs = `(function (global) {
   }
 
   function parseTimeMin(str) {
-    const m = /^([01]\\d|2[0-3]):([0-5]\\d)$/.exec(String(str || '').trim());
+    const m = /^([01]?\\d|2[0-3]):([0-5]\\d)(?::[0-5]\\d)?$/.exec(String(str || '').trim());
     return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+  }
+
+  function normTime(str) {
+    const mins = parseTimeMin(str);
+    if (Number.isNaN(mins)) return String(str || '');
+    return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
   }
 
   function seedCategories(db, userId) {
@@ -529,7 +535,7 @@ const localApiJs = `(function (global) {
 
     async addScheduleItem(data) {
       const db = loadDb(); const u = this._auth(db);
-      const item = { id: uid(), userId: u.id, subjectId: data.subjectId, dayOfWeek: Number(data.dayOfWeek), startTime: data.startTime, endTime: data.endTime, room: String(data.room || '').trim(), repeatType: data.repeatType || 'weekly' };
+      const item = { id: uid(), userId: u.id, subjectId: data.subjectId, dayOfWeek: Number(data.dayOfWeek), startTime: normTime(data.startTime), endTime: normTime(data.endTime), room: String(data.room || '').trim(), repeatType: data.repeatType || 'weekly' };
       this._validateSchedule(db, u.id, item);
       db.scheduleItems.push(item); saveDb(db); return item;
     }
@@ -537,7 +543,7 @@ const localApiJs = `(function (global) {
       const db = loadDb(); const u = this._auth(db);
       const item = db.scheduleItems.find((x) => x.id === id && x.userId === u.id);
       if (!item) throw makeErr('Занятие не найдено', 404);
-      Object.assign(item, { subjectId: data.subjectId ?? item.subjectId, dayOfWeek: Number(data.dayOfWeek ?? item.dayOfWeek), startTime: data.startTime ?? item.startTime, endTime: data.endTime ?? item.endTime, room: String(data.room ?? item.room).trim(), repeatType: data.repeatType ?? item.repeatType });
+      Object.assign(item, { subjectId: data.subjectId ?? item.subjectId, dayOfWeek: Number(data.dayOfWeek ?? item.dayOfWeek), startTime: normTime(data.startTime ?? item.startTime), endTime: normTime(data.endTime ?? item.endTime), room: String(data.room ?? item.room).trim(), repeatType: data.repeatType ?? item.repeatType });
       this._validateSchedule(db, u.id, item, id);
       saveDb(db); return item;
     }

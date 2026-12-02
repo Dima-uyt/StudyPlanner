@@ -21,13 +21,22 @@
     odd_week: 'По нечётным неделям',
   };
 
+  const WALLPAPERS = [
+    { id: 'aurora', label: 'Аврора' },
+    { id: 'ocean', label: 'Океан' },
+    { id: 'sunset', label: 'Закат' },
+    { id: 'minimal', label: 'Минимал' },
+  ];
+
   const state = {
     user: null,
     settings: { theme: 'system', defaultRemindMin: 60, notifyEnabled: true },
+    wallpaper: ui.getWallpaper(),
     route: 'today',
     subjects: [],
     categories: [],
     tasks: [],
+    todaySchedule: null,
     weekSchedule: null,
     stats: null,
     notifications: [],
@@ -35,7 +44,6 @@
     loading: false,
     authMode: 'login',
     selectedDate: ui.toDateKey(new Date()),
-    scheduleParityFilter: 'actual',
     taskFilter: { status: 'all', subjectId: 'all', categoryId: 'all', search: '' },
     statsPeriod: 'week',
     statsCustomFrom: '',
@@ -96,6 +104,7 @@
 
   async function bootstrap() {
     ui.applyTheme(api.getCache('settings')?.theme || 'system');
+    ui.applyWallpaper(state.wallpaper);
 
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -117,7 +126,6 @@
       return;
     }
 
-    // Show cached shell quickly while verifying session
     const cachedUser = api.getCache('user');
     if (cachedUser) {
       state.user = cachedUser;
@@ -146,16 +154,19 @@
 
   async function loadAllData() {
     state.loading = true;
-    const [subjects, categories, tasks, weekSchedule, notifications] = await Promise.all([
+    const todayStr = ui.toDateKey(new Date());
+    const [subjects, categories, tasks, todaySchedule, weekSchedule, notifications] = await Promise.all([
       api.getSubjects(),
       api.getCategories(),
       api.getTasks(),
+      api.getWeekSchedule(todayStr),
       api.getWeekSchedule(state.selectedDate),
       api.getNotifications(),
     ]);
     state.subjects = subjects;
     state.categories = categories;
     state.tasks = tasks;
+    state.todaySchedule = todaySchedule;
     state.weekSchedule = weekSchedule;
     state.notifications = notifications;
     state.loading = false;
@@ -188,6 +199,12 @@
     state.stats = await api.getStats(from, to);
   }
 
+  function findScheduleItemById(id) {
+    const fromWeek = (state.weekSchedule?.days || []).flatMap((d) => d.classes || []);
+    const fromToday = (state.todaySchedule?.days || []).flatMap((d) => d.classes || []);
+    return fromWeek.find((c) => c.id === id) || fromToday.find((c) => c.id === id) || null;
+  }
+
   function render() {
     const app = getAppEl();
     if (!state.user) {
@@ -195,15 +212,6 @@
       bindAuthEvents();
       return;
     }
-
-    const pageTitleMap = {
-      today: 'Сегодня',
-      schedule: 'Расписание',
-      tasks: 'Задания',
-      subjects: 'Предметы',
-      stats: 'Статистика',
-      settings: 'Настройки',
-    };
 
     const unreadCount = state.notifications.filter((n) => !n.isRead).length;
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -263,7 +271,7 @@
 
           <main class="main-content">
             <div class="content-container" id="sp-page-content">
-              ${renderCurrentPage(pageTitleMap[state.route])}
+              ${renderCurrentPage()}
             </div>
           </main>
         </div>
@@ -517,13 +525,13 @@
     const todayKey = ui.toDateKey(now);
     const formattedDate = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
 
-    const todayDayObj = state.weekSchedule?.days?.find((d) => d.date === todayKey);
-    const parityLabel = (state.weekSchedule?.weekParity || todayDayObj?.weekParity) === 'even_week'
+    const todayWeek = state.todaySchedule || state.weekSchedule;
+    const todayDayObj = todayWeek?.days?.find((d) => d.date === todayKey);
+    const parityLabel = (todayWeek?.weekParity || todayDayObj?.weekParity) === 'even_week'
       ? 'Чётная неделя'
       : 'Нечётная неделя';
 
-    // Weekly tasks progress
-    const weekDaysSet = new Set((state.weekSchedule?.days || []).map((d) => d.date));
+    const weekDaysSet = new Set((todayWeek?.days || []).map((d) => d.date));
     const weekTasks = state.tasks.filter((t) => weekDaysSet.has(ui.toDateKey(t.deadline)));
     const weekDone = weekTasks.filter((t) => t.status === 'done').length;
     const weekTotal = weekTasks.length;
@@ -585,7 +593,7 @@
           ${todayClasses.length === 0
             ? `<div class="empty-state" style="padding:24px;">
                 <div class="empty-title">Сегодня занятий нет</div>
-                <div class="empty-text">Можно спокойно заняться домашними заданиями или отдохнуть.</div>
+                <div class="empty-text">Добавьте пары или переключитесь на расписание всей недели.</div>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-empty-add-class">Добавить занятие</button>
               </div>`
             : `<div style="display:flex;flex-direction:column;gap:10px;">
@@ -594,7 +602,7 @@
                   const [eh, em] = c.endTime.split(':').map(Number);
                   const isLive = nowMin >= sh * 60 + sm && nowMin <= eh * 60 + em;
                   return `
-                    <div class="schedule-item-card ${isLive ? 'is-live' : ''}">
+                    <div class="schedule-item-card ${isLive ? 'is-live' : ''}" data-edit-sched="${c.id}" style="cursor:pointer;">
                       <div class="sched-time-col">
                         <div class="sched-time-start">${esc(c.startTime)}</div>
                         <div class="sched-time-end">${esc(c.endTime)}</div>
@@ -709,7 +717,7 @@
       <div class="card sched-desktop-wrap">
         <div class="card-title">
           <span>Сетка на неделю</span>
-          <span style="font-size:12.5px;color:var(--muted);font-weight:500;">Нажмите на занятие, чтобы изменить или удалить</span>
+          <span style="font-size:12.5px;color:var(--muted);font-weight:500;">Нажмите на занятие, чтобы изменить, или на «+» в колонке дня</span>
         </div>
         <div class="week-grid">
           ${days.map((d, idx) => {
@@ -718,11 +726,11 @@
               <div class="week-col">
                 <div class="week-col-header ${d.date === todayKey ? 'is-today' : ''}">
                   <span>${ui.DAY_NAMES_SHORT[idx]} ${dt.getDate()}</span>
-                  <span style="font-size:11px;opacity:0.8;">${d.classes.length}</span>
+                  <button type="button" class="task-mini-btn" style="width:24px;height:24px;color:inherit;" data-add-sched-dow="${d.dayOfWeek}" title="Добавить пару в ${ui.DAY_NAMES_SHORT[idx]}">+</button>
                 </div>
                 <div class="week-col-body">
                   ${d.classes.length === 0
-                    ? '<div style="font-size:12px;color:var(--muted);text-align:center;margin-top:20px;">Выходной</div>'
+                    ? '<div style="font-size:12px;color:var(--muted);text-align:center;margin-top:20px;">Нет пар</div>'
                     : d.classes.map((c) => `
                         <div class="week-class-block" style="--subject-color:${esc(c.subject?.color || '#3B5BDB')}" data-edit-sched="${c.id}">
                           <div class="week-class-time">${esc(c.startTime)}–${esc(c.endTime)}</div>
@@ -803,6 +811,20 @@
     `;
   }
 
+  function renderTasksListHtml(filtered) {
+    if (filtered.length === 0) {
+      return `
+        <div class="empty-state">
+          <div class="empty-icon">${icon('tasks')}</div>
+          <div class="empty-title">Заданий по выбранным фильтрам нет</div>
+          <div class="empty-text">Нажмите «+ Новое задание», чтобы добавить первое!</div>
+          <button type="button" class="btn btn-primary" id="btn-tasks-empty-add">Добавить задание</button>
+        </div>
+      `;
+    }
+    return `<div class="task-list task-grid">${filtered.map(renderTaskCard).join('')}</div>`;
+  }
+
   function renderTasksPage() {
     const filtered = getFilteredTasks();
     const { status, subjectId, categoryId, search } = state.taskFilter;
@@ -841,15 +863,9 @@
         </div>
       </div>
 
-      ${filtered.length === 0
-        ? `<div class="empty-state">
-            <div class="empty-icon">${icon('tasks')}</div>
-            <div class="empty-title">Заданий по выбранным фильтрам нет</div>
-            <div class="empty-text">Заданий пока нет. Нажмите «+ Новое задание», чтобы добавить первое!</div>
-            <button type="button" class="btn btn-primary" id="btn-tasks-empty-add">Добавить задание</button>
-          </div>`
-        : `<div class="task-list task-grid">${filtered.map(renderTaskCard).join('')}</div>`
-      }
+      <div id="tasks-list-container">
+        ${renderTasksListHtml(filtered)}
+      </div>
     `;
   }
 
@@ -1005,7 +1021,7 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">Настройки</h1>
-          <p class="page-subtitle">Персональный профиль, оформление и уведомления</p>
+          <p class="page-subtitle">Персональный профиль, фон, оформление и уведомления</p>
         </div>
         <button type="button" class="btn btn-danger-soft" id="btn-logout">Выйти из аккаунта</button>
       </div>
@@ -1042,7 +1058,7 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><span>Оформление и напоминания</span></div>
+          <div class="card-title"><span>Оформление и фон</span></div>
           <form id="form-settings">
             <div class="form-group">
               <label class="form-label">Тема оформления</label>
@@ -1050,6 +1066,15 @@
                 <button type="button" class="seg-btn ${s.theme === 'light' ? 'active-primary' : ''}" data-theme-pick="light">Светлая</button>
                 <button type="button" class="seg-btn ${s.theme === 'dark' ? 'active-primary' : ''}" data-theme-pick="dark">Тёмная</button>
                 <button type="button" class="seg-btn ${s.theme === 'system' ? 'active-primary' : ''}" data-theme-pick="system">Система</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Фон приложения</label>
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+                ${WALLPAPERS.map((wp) => `
+                  <button type="button" class="seg-btn ${state.wallpaper === wp.id ? 'active-primary' : ''}" data-wp-pick="${wp.id}">${esc(wp.label)}</button>
+                `).join('')}
               </div>
             </div>
 
@@ -1094,21 +1119,76 @@
   }
 
   /* ==================== MODALS ==================== */
-  function openTaskModal(existing = null) {
-    if (state.subjects.length === 0) {
-      ui.toast('Сначала добавьте хотя бы один предмет', 'error');
-      state.route = 'subjects';
-      render();
-      return;
+  function renderSubjectPickerBlock(selectedSubjectId, createInlineByDefault) {
+    return `
+      <div class="form-group" id="inline-subj-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label class="form-label" style="margin:0;">Предмет</label>
+          ${state.subjects.length > 0 ? `<button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-new-subj" style="min-height:28px;padding:0 8px;font-size:12px;">${createInlineByDefault ? 'Выбрать из списка' : '+ Новый предмет'}</button>` : ''}
+        </div>
+        <div id="subj-select-wrap" style="display:${createInlineByDefault ? 'none' : 'block'};">
+          <select class="form-select" name="subjectId">
+            ${state.subjects.map((s) => `<option value="${esc(s.id)}" ${selectedSubjectId === s.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}
+          </select>
+        </div>
+        <div id="subj-new-wrap" style="display:${createInlineByDefault ? 'block' : 'none'};padding:10px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);">
+          <input class="form-input" name="newSubjectTitle" placeholder="Название нового предмета (например, Математика)" style="margin-bottom:8px;" />
+          <div class="color-swatches" id="inline-subj-swatches">
+            ${COLOR_PRESETS.map((c, idx) => `<button type="button" class="color-swatch ${idx === 0 ? 'active' : ''}" style="background:${c};width:24px;height:24px;" data-inline-color="${c}"></button>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function wireInlineSubjectPicker(initialCreating) {
+    let creatingNew = initialCreating;
+    let inlineColor = COLOR_PRESETS[0];
+    const toggleBtn = document.getElementById('btn-toggle-new-subj');
+    const selectWrap = document.getElementById('subj-select-wrap');
+    const newWrap = document.getElementById('subj-new-wrap');
+
+    if (toggleBtn) {
+      toggleBtn.onclick = () => {
+        creatingNew = !creatingNew;
+        selectWrap.style.display = creatingNew ? 'none' : 'block';
+        newWrap.style.display = creatingNew ? 'block' : 'none';
+        toggleBtn.textContent = creatingNew ? 'Выбрать из списка' : '+ Новый предмет';
+      };
     }
 
+    document.querySelectorAll('#inline-subj-swatches [data-inline-color]').forEach((btn) => {
+      btn.onclick = () => {
+        inlineColor = btn.dataset.inlineColor;
+        document.querySelectorAll('#inline-subj-swatches [data-inline-color]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      };
+    });
+
+    return {
+      async resolveSubjectId(form) {
+        if (!creatingNew && form.subjectId && form.subjectId.value) {
+          return form.subjectId.value;
+        }
+        const title = String(form.newSubjectTitle?.value || '').trim();
+        if (!title) {
+          throw new Error('Укажите название предмета');
+        }
+        const created = await api.createSubject({ title, color: inlineColor });
+        return created.id;
+      },
+    };
+  }
+
+  function openTaskModal(existing = null) {
     let selectedPriority = existing ? existing.priority : 'medium';
     const isEdit = Boolean(existing);
+    const noSubjects = state.subjects.length === 0;
 
     const close = ui.openModal({
       title: isEdit ? 'Редактирование задания' : 'Новое задание',
       bodyHtml: `
-        <form id="modal-task-form">
+        <form id="modal-task-form" novalidate>
           <div class="form-group">
             <label class="form-label">Название задания</label>
             <input class="form-input" name="title" value="${esc(existing?.title || '')}" placeholder="Например, Лабораторная №4" required />
@@ -1116,12 +1196,7 @@
           </div>
 
           <div class="form-row form-row-2">
-            <div class="form-group">
-              <label class="form-label">Предмет</label>
-              <select class="form-select" name="subjectId" required>
-                ${state.subjects.map((s) => `<option value="${esc(s.id)}" ${existing?.subjectId === s.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}
-              </select>
-            </div>
+            ${renderSubjectPickerBlock(existing?.subjectId, noSubjects)}
             <div class="form-group">
               <label class="form-label">Категория</label>
               <select class="form-select" name="categoryId">
@@ -1182,9 +1257,10 @@
       `,
       footerHtml: `
         <button type="button" class="btn btn-secondary" id="mt-cancel">Отмена</button>
-        <button type="submit" form="modal-task-form" class="btn btn-primary" id="mt-save">Сохранить</button>
+        <button type="button" class="btn btn-primary" id="mt-save">Сохранить</button>
       `,
       onMount: () => {
+        const subjectPicker = wireInlineSubjectPicker(noSubjects);
         document.getElementById('mt-cancel').onclick = close;
         document.querySelectorAll('#task-prio-seg [data-prio]').forEach((btn) => {
           btn.onclick = () => {
@@ -1225,31 +1301,41 @@
           }
         }
 
-        document.getElementById('modal-task-form').onsubmit = async (e) => {
-          e.preventDefault();
-          const f = e.target;
-          const deadlineIso = new Date(f.deadline.value).toISOString();
-          const body = {
-            title: f.title.value,
-            subjectId: f.subjectId.value,
-            categoryId: f.categoryId.value || null,
-            deadline: deadlineIso,
-            priority: selectedPriority,
-            description: f.description.value,
-          };
-
-          if (!isEdit && f.remindPreset) {
-            const preset = f.remindPreset.value;
-            if (preset === 'none') {
-              body.createDefaultReminder = false;
-              body.remindAt = null;
-            } else if (preset !== 'default') {
-              const mins = Number(preset);
-              body.remindAt = new Date(new Date(deadlineIso).getTime() - mins * 60000).toISOString();
-            }
-          }
+        async function handleTaskSave() {
+          const f = document.getElementById('modal-task-form');
+          const errBox = document.getElementById('modal-task-err');
+          errBox.textContent = '';
 
           try {
+            const title = String(f.title.value || '').trim();
+            if (!title) throw new Error('Введите название задания');
+            if (!f.deadline.value) throw new Error('Укажите дату и время срока выполнения');
+            const dlDate = new Date(f.deadline.value);
+            if (Number.isNaN(dlDate.getTime())) throw new Error('Некорректный формат срока выполнения');
+
+            const deadlineIso = dlDate.toISOString();
+            const subjectId = await subjectPicker.resolveSubjectId(f);
+
+            const body = {
+              title,
+              subjectId,
+              categoryId: f.categoryId.value || null,
+              deadline: deadlineIso,
+              priority: selectedPriority,
+              description: f.description.value,
+            };
+
+            if (!isEdit && f.remindPreset) {
+              const preset = f.remindPreset.value;
+              if (preset === 'none') {
+                body.createDefaultReminder = false;
+                body.remindAt = null;
+              } else if (preset !== 'default') {
+                const mins = Number(preset);
+                body.remindAt = new Date(dlDate.getTime() - mins * 60000).toISOString();
+              }
+            }
+
             if (isEdit) await api.updateTask(existing.id, body);
             else await api.createTask(body);
             await loadAllData();
@@ -1257,38 +1343,32 @@
             render();
             ui.toast(isEdit ? 'Задание обновлено' : 'Задание создано!', 'success');
           } catch (err) {
-            const errBox = document.getElementById('modal-task-err');
-            if (errBox) errBox.textContent = err.message;
+            errBox.textContent = err.message;
           }
+        }
+
+        document.getElementById('mt-save').onclick = handleTaskSave;
+        document.getElementById('modal-task-form').onsubmit = (e) => {
+          e.preventDefault();
+          handleTaskSave();
         };
       },
     });
   }
 
-  function openScheduleModal(existing = null) {
-    if (state.subjects.length === 0) {
-      ui.toast('Сначала добавьте хотя бы один предмет', 'error');
-      state.route = 'subjects';
-      render();
-      return;
-    }
-
+  function openScheduleModal(existing = null, presetDow = null) {
     const isEdit = Boolean(existing);
-    const defaultDow = existing?.dayOfWeek || (() => {
+    const noSubjects = state.subjects.length === 0;
+    const defaultDow = existing?.dayOfWeek || presetDow || (() => {
       const d = new Date(state.selectedDate + 'T00:00:00').getDay();
       return d === 0 ? 7 : d;
     })();
 
     const close = ui.openModal({
-      title: isEdit ? 'Редактировать занятие' : 'Добавить занятие',
+      title: isEdit ? 'Редактировать занятие' : 'Добавить занятие в расписание',
       bodyHtml: `
-        <form id="modal-sched-form">
-          <div class="form-group">
-            <label class="form-label">Предмет</label>
-            <select class="form-select" name="subjectId" required>
-              ${state.subjects.map((s) => `<option value="${esc(s.id)}" ${existing?.subjectId === s.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}
-            </select>
-          </div>
+        <form id="modal-sched-form" novalidate>
+          ${renderSubjectPickerBlock(existing?.subjectId, noSubjects)}
 
           <div class="form-row form-row-2">
             <div class="form-group">
@@ -1326,12 +1406,14 @@
         </form>
       `,
       footerHtml: `
-        ${isEdit ? '<button type="button" class="btn btn-danger-soft" id="ms-delete" style="margin-right:auto;">Удалить</button>' : ''}
+        ${isEdit ? '<button type="button" class="btn btn-danger-soft" id="ms-delete" style="margin-right:auto;">Удалить</button>' : '<button type="button" class="btn btn-secondary" id="ms-save-more" title="Сохранить и сразу добавить следующее">+ Ещё</button>'}
         <button type="button" class="btn btn-secondary" id="ms-cancel">Отмена</button>
-        <button type="submit" form="modal-sched-form" class="btn btn-primary">Сохранить</button>
+        <button type="button" class="btn btn-primary" id="ms-save">Сохранить</button>
       `,
       onMount: () => {
+        const subjectPicker = wireInlineSubjectPicker(noSubjects);
         document.getElementById('ms-cancel').onclick = close;
+
         if (isEdit) {
           document.getElementById('ms-delete').onclick = async () => {
             const ok = await ui.confirmModal({
@@ -1339,35 +1421,62 @@
               text: 'Занятие будет удалено из расписания.',
             });
             if (!ok) return;
-            await api.deleteScheduleItem(existing.id);
-            await loadAllData();
-            close();
-            render();
-            ui.toast('Занятие удалено', 'info');
+            try {
+              await api.deleteScheduleItem(existing.id);
+              await loadAllData();
+              close();
+              render();
+              ui.toast('Занятие удалено', 'info');
+            } catch (err) {
+              ui.toast(err.message, 'error');
+            }
           };
         }
 
-        document.getElementById('modal-sched-form').onsubmit = async (e) => {
-          e.preventDefault();
-          const f = e.target;
-          const body = {
-            subjectId: f.subjectId.value,
-            dayOfWeek: Number(f.dayOfWeek.value),
-            repeatType: f.repeatType.value,
-            startTime: f.startTime.value,
-            endTime: f.endTime.value,
-            room: f.room.value,
-          };
+        async function handleScheduleSave(addAnother = false) {
+          const f = document.getElementById('modal-sched-form');
+          const errBox = document.getElementById('modal-sched-err');
+          errBox.textContent = '';
+
           try {
+            const subjectId = await subjectPicker.resolveSubjectId(f);
+            const startTime = String(f.startTime.value || '').slice(0, 5);
+            const endTime = String(f.endTime.value || '').slice(0, 5);
+            if (!startTime || !endTime) {
+              throw new Error('Укажите время начала и окончания занятия');
+            }
+
+            const body = {
+              subjectId,
+              dayOfWeek: Number(f.dayOfWeek.value),
+              repeatType: f.repeatType.value,
+              startTime,
+              endTime,
+              room: f.room.value,
+            };
+
             if (isEdit) await api.updateScheduleItem(existing.id, body);
             else await api.addScheduleItem(body);
+
             await loadAllData();
             close();
             render();
-            ui.toast(isEdit ? 'Занятие обновлено' : 'Занятие добавлено!', 'success');
+            ui.toast(isEdit ? 'Занятие обновлено' : 'Занятие добавлено в расписание!', 'success');
+            if (addAnother && !isEdit) {
+              openScheduleModal(null, body.dayOfWeek);
+            }
           } catch (err) {
-            document.getElementById('modal-sched-err').textContent = err.message;
+            errBox.textContent = err.message;
           }
+        }
+
+        document.getElementById('ms-save').onclick = () => handleScheduleSave(false);
+        const moreBtn = document.getElementById('ms-save-more');
+        if (moreBtn) moreBtn.onclick = () => handleScheduleSave(true);
+
+        document.getElementById('modal-sched-form').onsubmit = (e) => {
+          e.preventDefault();
+          handleScheduleSave(false);
         };
       },
     });
@@ -1380,7 +1489,7 @@
     const close = ui.openModal({
       title: isEdit ? 'Редактировать предмет' : 'Новый предмет',
       bodyHtml: `
-        <form id="modal-subj-form">
+        <form id="modal-subj-form" novalidate>
           <div class="form-group">
             <label class="form-label">Название предмета</label>
             <input class="form-input" name="title" value="${esc(existing?.title || '')}" placeholder="Например, Математика" required />
@@ -1400,7 +1509,7 @@
       `,
       footerHtml: `
         <button type="button" class="btn btn-secondary" id="msub-cancel">Отмена</button>
-        <button type="submit" form="modal-subj-form" class="btn btn-primary">Сохранить</button>
+        <button type="button" class="btn btn-primary" id="msub-save">Сохранить</button>
       `,
       onMount: () => {
         document.getElementById('msub-cancel').onclick = close;
@@ -1411,10 +1520,13 @@
             btn.classList.add('active');
           };
         });
-        document.getElementById('modal-subj-form').onsubmit = async (e) => {
-          e.preventDefault();
-          const f = e.target;
+
+        async function saveSubj() {
+          const f = document.getElementById('modal-subj-form');
+          const errBox = document.getElementById('modal-subj-err');
+          errBox.textContent = '';
           try {
+            if (!String(f.title.value || '').trim()) throw new Error('Введите название предмета');
             if (isEdit) await api.updateSubject(existing.id, { title: f.title.value, teacher: f.teacher.value, color });
             else await api.createSubject({ title: f.title.value, teacher: f.teacher.value, color });
             await loadAllData();
@@ -1422,8 +1534,14 @@
             render();
             ui.toast(isEdit ? 'Предмет обновлён' : 'Предмет добавлен!', 'success');
           } catch (err) {
-            document.getElementById('modal-subj-err').textContent = err.message;
+            errBox.textContent = err.message;
           }
+        }
+
+        document.getElementById('msub-save').onclick = saveSubj;
+        document.getElementById('modal-subj-form').onsubmit = (e) => {
+          e.preventDefault();
+          saveSubj();
         };
       },
     });
@@ -1436,7 +1554,7 @@
     const close = ui.openModal({
       title: isEdit ? 'Редактировать категорию' : 'Новая категория',
       bodyHtml: `
-        <form id="modal-cat-form">
+        <form id="modal-cat-form" novalidate>
           <div class="form-group">
             <label class="form-label">Название категории</label>
             <input class="form-input" name="name" value="${esc(existing?.name || '')}" placeholder="Например, Курсовая" required />
@@ -1452,7 +1570,7 @@
       `,
       footerHtml: `
         <button type="button" class="btn btn-secondary" id="mcat-cancel">Отмена</button>
-        <button type="submit" form="modal-cat-form" class="btn btn-primary">Сохранить</button>
+        <button type="button" class="btn btn-primary" id="mcat-save">Сохранить</button>
       `,
       onMount: () => {
         document.getElementById('mcat-cancel').onclick = close;
@@ -1463,10 +1581,13 @@
             btn.classList.add('active');
           };
         });
-        document.getElementById('modal-cat-form').onsubmit = async (e) => {
-          e.preventDefault();
-          const f = e.target;
+
+        async function saveCat() {
+          const f = document.getElementById('modal-cat-form');
+          const errBox = document.getElementById('modal-cat-err');
+          errBox.textContent = '';
           try {
+            if (!String(f.name.value || '').trim()) throw new Error('Введите название категории');
             if (isEdit) await api.updateCategory(existing.id, { name: f.name.value, color });
             else await api.createCategory({ name: f.name.value, color });
             await loadAllData();
@@ -1474,8 +1595,14 @@
             render();
             ui.toast(isEdit ? 'Категория обновлена' : 'Категория создана!', 'success');
           } catch (err) {
-            document.getElementById('modal-cat-err').textContent = err.message;
+            errBox.textContent = err.message;
           }
+        }
+
+        document.getElementById('mcat-save').onclick = saveCat;
+        document.getElementById('modal-cat-form').onsubmit = (e) => {
+          e.preventDefault();
+          saveCat();
         };
       },
     });
@@ -1488,12 +1615,15 @@
         e.preventDefault();
         state.route = el.dataset.nav;
         state.notifOpen = false;
-        if (state.route === 'stats') await loadStats();
+        if (state.route === 'stats') {
+          try { await loadStats(); } catch (err) { ui.toast(err.message, 'error'); }
+        }
         render();
       };
     });
 
-    document.getElementById('btn-quick-theme').onclick = async () => {
+    document.getElementById('btn-quick-theme').onclick = async (e) => {
+      e.stopPropagation();
       const current = document.documentElement.getAttribute('data-theme');
       const next = current === 'dark' ? 'light' : 'dark';
       state.settings.theme = next;
@@ -1515,10 +1645,15 @@
 
     const readAllBtn = document.getElementById('btn-notif-read');
     if (readAllBtn) {
-      readAllBtn.onclick = async () => {
-        await api.markNotificationsRead();
-        state.notifications.forEach((n) => (n.isRead = true));
-        render();
+      readAllBtn.onclick = async (e) => {
+        e.stopPropagation();
+        try {
+          await api.markNotificationsRead();
+          state.notifications.forEach((n) => (n.isRead = true));
+          render();
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
       };
     }
 
@@ -1528,7 +1663,6 @@
       else openTaskModal();
     };
 
-    // Pomodoro Focus Timer
     const pomoToggle = document.getElementById('sp-pomo-toggle');
     const pomoReset = document.getElementById('sp-pomo-reset');
     if (pomoToggle) {
@@ -1565,9 +1699,8 @@
     }
   }
 
-  function bindPageEvents() {
-    // Task toggle / edit / delete (shared across Today, Schedule, Tasks)
-    document.querySelectorAll('[data-toggle-task]').forEach((btn) => {
+  function bindTaskActionHandlers(scopeEl = document) {
+    scopeEl.querySelectorAll('[data-toggle-task]').forEach((btn) => {
       btn.onclick = async (e) => {
         e.stopPropagation();
         const id = btn.dataset.toggleTask;
@@ -1600,7 +1733,7 @@
       };
     });
 
-    document.querySelectorAll('[data-edit-task]').forEach((el) => {
+    scopeEl.querySelectorAll('[data-edit-task]').forEach((el) => {
       el.onclick = (e) => {
         e.stopPropagation();
         const task = state.tasks.find((t) => t.id === el.dataset.editTask);
@@ -1608,7 +1741,7 @@
       };
     });
 
-    document.querySelectorAll('[data-del-task]').forEach((btn) => {
+    scopeEl.querySelectorAll('[data-del-task]').forEach((btn) => {
       btn.onclick = async (e) => {
         e.stopPropagation();
         const id = btn.dataset.delTask;
@@ -1628,6 +1761,13 @@
       };
     });
 
+    const tEmpty = scopeEl.querySelector('#btn-tasks-empty-add');
+    if (tEmpty) tEmpty.onclick = () => openTaskModal();
+  }
+
+  function bindPageEvents() {
+    bindTaskActionHandlers(document);
+
     // Today actions
     const b1 = document.getElementById('btn-today-add-task');
     if (b1) b1.onclick = () => openTaskModal();
@@ -1642,6 +1782,13 @@
     const schedAdd = document.getElementById('btn-sched-add');
     if (schedAdd) schedAdd.onclick = () => openScheduleModal();
 
+    document.querySelectorAll('[data-add-sched-dow]').forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        openScheduleModal(null, Number(btn.dataset.addSchedDow));
+      };
+    });
+
     document.querySelectorAll('[data-pick-day]').forEach((btn) => {
       btn.onclick = () => {
         state.selectedDate = btn.dataset.pickDay;
@@ -1650,11 +1797,15 @@
     });
 
     const shiftWeek = async (deltaDays) => {
-      const base = new Date((state.weekSchedule?.weekStart || state.selectedDate) + 'T00:00:00');
-      base.setDate(base.getDate() + deltaDays);
-      state.selectedDate = ui.toDateKey(base);
-      state.weekSchedule = await api.getWeekSchedule(state.selectedDate);
-      render();
+      try {
+        const base = new Date((state.weekSchedule?.weekStart || state.selectedDate) + 'T00:00:00');
+        base.setDate(base.getDate() + deltaDays);
+        state.selectedDate = ui.toDateKey(base);
+        state.weekSchedule = await api.getWeekSchedule(state.selectedDate);
+        render();
+      } catch (err) {
+        ui.toast(err.message, 'error');
+      }
     };
     const wPrev = document.getElementById('btn-week-prev');
     if (wPrev) wPrev.onclick = () => shiftWeek(-7);
@@ -1662,15 +1813,18 @@
     if (wNext) wNext.onclick = () => shiftWeek(7);
     const wToday = document.getElementById('btn-week-today');
     if (wToday) wToday.onclick = async () => {
-      state.selectedDate = ui.toDateKey(new Date());
-      state.weekSchedule = await api.getWeekSchedule(state.selectedDate);
-      render();
+      try {
+        state.selectedDate = ui.toDateKey(new Date());
+        state.weekSchedule = await api.getWeekSchedule(state.selectedDate);
+        render();
+      } catch (err) {
+        ui.toast(err.message, 'error');
+      }
     };
 
     document.querySelectorAll('[data-edit-sched]').forEach((el) => {
       el.onclick = () => {
-        const allClasses = (state.weekSchedule?.days || []).flatMap((d) => d.classes);
-        const found = allClasses.find((c) => c.id === el.dataset.editSched);
+        const found = findScheduleItemById(el.dataset.editSched);
         if (found) openScheduleModal(found);
       };
     });
@@ -1682,18 +1836,20 @@
           text: 'Занятие будет удалено из расписания.',
         });
         if (!ok) return;
-        await api.deleteScheduleItem(btn.dataset.delSched);
-        await loadAllData();
-        render();
-        ui.toast('Занятие удалено', 'info');
+        try {
+          await api.deleteScheduleItem(btn.dataset.delSched);
+          await loadAllData();
+          render();
+          ui.toast('Занятие удалено', 'info');
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
       };
     });
 
     // Tasks page filters
     const tAdd = document.getElementById('btn-tasks-add');
     if (tAdd) tAdd.onclick = () => openTaskModal();
-    const tEmpty = document.getElementById('btn-tasks-empty-add');
-    if (tEmpty) tEmpty.onclick = () => openTaskModal();
 
     document.querySelectorAll('[data-status-chip]').forEach((btn) => {
       btn.onclick = () => {
@@ -1706,12 +1862,10 @@
     if (searchInput) {
       searchInput.oninput = (e) => {
         state.taskFilter.search = e.target.value;
-        const pos = e.target.selectionStart;
-        render();
-        const nextInp = document.getElementById('task-search-input');
-        if (nextInp) {
-          nextInp.focus();
-          nextInp.setSelectionRange(pos, pos);
+        const container = document.getElementById('tasks-list-container');
+        if (container) {
+          container.innerHTML = renderTasksListHtml(getFilteredTasks());
+          bindTaskActionHandlers(container);
         }
       };
     }
@@ -1755,10 +1909,14 @@
               text: `${err.message} Все связанные задания и занятия также будут удалены.`,
             });
             if (!ok) return;
-            await api.deleteSubject(id, true);
-            await loadAllData();
-            render();
-            ui.toast('Предмет и связанные записи удалены', 'info');
+            try {
+              await api.deleteSubject(id, true);
+              await loadAllData();
+              render();
+              ui.toast('Предмет и связанные записи удалены', 'info');
+            } catch (err2) {
+              ui.toast(err2.message, 'error');
+            }
           } else {
             ui.toast(err.message, 'error');
           }
@@ -1780,10 +1938,14 @@
           text: 'Задания останутся в списке, но у них очистится метка категории.',
         });
         if (!ok) return;
-        await api.deleteCategory(btn.dataset.delCat);
-        await loadAllData();
-        render();
-        ui.toast('Категория удалена', 'info');
+        try {
+          await api.deleteCategory(btn.dataset.delCat);
+          await loadAllData();
+          render();
+          ui.toast('Категория удалена', 'info');
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
       };
     });
 
@@ -1791,8 +1953,12 @@
     document.querySelectorAll('[data-stats-period]').forEach((btn) => {
       btn.onclick = async () => {
         state.statsPeriod = btn.dataset.statsPeriod;
-        await loadStats();
-        render();
+        try {
+          await loadStats();
+          render();
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
       };
     });
 
@@ -1801,8 +1967,12 @@
       statsApply.onclick = async () => {
         state.statsCustomFrom = document.getElementById('stats-from').value;
         state.statsCustomTo = document.getElementById('stats-to').value;
-        await loadStats();
-        render();
+        try {
+          await loadStats();
+          render();
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
       };
     }
 
@@ -1860,6 +2030,15 @@
         ui.applyTheme(pickedTheme);
         document.querySelectorAll('[data-theme-pick]').forEach((b) => b.classList.remove('active-primary'));
         btn.classList.add('active-primary');
+      };
+    });
+
+    document.querySelectorAll('[data-wp-pick]').forEach((btn) => {
+      btn.onclick = () => {
+        state.wallpaper = ui.applyWallpaper(btn.dataset.wpPick);
+        document.querySelectorAll('[data-wp-pick]').forEach((b) => b.classList.remove('active-primary'));
+        btn.classList.add('active-primary');
+        ui.toast('Фон обновлён!', 'info');
       };
     });
 

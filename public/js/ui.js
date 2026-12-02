@@ -39,7 +39,25 @@
     }
     document.documentElement.setAttribute('data-theme', effective);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', effective === 'dark' ? '#1A1B1E' : '#3B5BDB');
+    if (meta) meta.setAttribute('content', effective === 'dark' ? '#12141C' : '#3B5BDB');
+  }
+
+  function applyWallpaper(name) {
+    const allowed = ['aurora', 'sunset', 'ocean', 'minimal'];
+    const wp = allowed.includes(name) ? name : 'aurora';
+    document.documentElement.setAttribute('data-wallpaper', wp);
+    try {
+      localStorage.setItem('sp_wallpaper', wp);
+    } catch {}
+    return wp;
+  }
+
+  function getWallpaper() {
+    try {
+      return localStorage.getItem('sp_wallpaper') || 'aurora';
+    } catch {
+      return 'aurora';
+    }
   }
 
   function toast(message, type = 'info', options = {}) {
@@ -184,6 +202,8 @@
     esc,
     icon,
     applyTheme,
+    applyWallpaper,
+    getWallpaper,
     toast,
     openModal,
     confirmModal,
