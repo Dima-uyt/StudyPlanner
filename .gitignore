@@ -3,6 +3,7 @@ data/*.json
 !data/.gitkeep
 *.exe
 *.ico
+*.lnk
 *.log
 .DS_Store
 Thumbs.db
