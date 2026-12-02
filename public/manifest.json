@@ -1,0 +1,16 @@
+{
+  "name": "StudyPlanner",
+  "short_name": "StudyPlanner",
+  "description": "Умный планировщик учёбы, расписания и дедлайнов",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F9FA",
+  "theme_color": "#3B5BDB",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

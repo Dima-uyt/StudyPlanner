@@ -1,0 +1,23 @@
+{
+  "name": "studyplanner",
+  "version": "1.0.0",
+  "description": "StudyPlanner — адаптивное веб-приложение для планирования учебных задач, расписания занятий, напоминаний и статистики продуктивности",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "studyplanner",
+    "education",
+    "planner",
+    "schedule",
+    "tasks",
+    "rest-api"
+  ],
+  "author": "Андрущенко З.Е., группа ИСиП 24-01/2п",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

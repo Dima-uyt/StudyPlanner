@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="spGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B5BDB"/>
+      <stop offset="100%" stop-color="#5C7CFA"/>
+    </linearGradient>
+    <linearGradient id="spAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#12B886"/>
+      <stop offset="100%" stop-color="#20C997"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#spGrad)"/>
+  <rect x="26" y="28" width="76" height="72" rx="14" fill="#FFFFFF" opacity="0.96"/>
+  <rect x="26" y="28" width="76" height="20" rx="12" fill="#EDF2FF"/>
+  <circle cx="44" cy="38" r="4" fill="#3B5BDB"/>
+  <circle cx="64" cy="38" r="4" fill="#3B5BDB"/>
+  <circle cx="84" cy="38" r="4" fill="#3B5BDB"/>
+  <path d="M40 66 L52 78 L72 58" fill="none" stroke="url(#spAccent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="40" y="86" width="48" height="6" rx="3" fill="#BAC8FF"/>
+</svg>
