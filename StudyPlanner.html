@@ -1,0 +1,4499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#3B5BDB" />
+  <title>StudyPlanner — Планировщик учёбы</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22spGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%233B5BDB%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%235C7CFA%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22spAccent%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2312B886%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2320C997%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2230%22%20fill%3D%22url(%23spGrad)%22%2F%3E%0A%20%20%3Crect%20x%3D%2226%22%20y%3D%2228%22%20width%3D%2276%22%20height%3D%2272%22%20rx%3D%2214%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.96%22%2F%3E%0A%20%20%3Crect%20x%3D%2226%22%20y%3D%2228%22%20width%3D%2276%22%20height%3D%2220%22%20rx%3D%2212%22%20fill%3D%22%23EDF2FF%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%233B5BDB%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2264%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%233B5BDB%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2284%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%233B5BDB%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M40%2066%20L52%2078%20L72%2058%22%20fill%3D%22none%22%20stroke%3D%22url(%23spAccent)%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Crect%20x%3D%2240%22%20y%3D%2286%22%20width%3D%2248%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23BAC8FF%22%2F%3E%0A%3C%2Fsvg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --primary: #3B5BDB;
+  --primary-hover: #364FC7;
+  --primary-soft: rgba(59, 91, 219, 0.12);
+  --primary-grad: linear-gradient(135deg, #3B5BDB 0%, #5C7CFA 100%);
+  --success: #12B886;
+  --success-soft: rgba(18, 184, 134, 0.13);
+  --warning: #F59F00;
+  --warning-soft: rgba(245, 159, 0, 0.15);
+  --warning-text: #7A4B00;
+  --danger: #E03131;
+  --danger-soft: rgba(224, 49, 49, 0.12);
+
+  --bg: #F8F9FA;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #F1F3F5;
+  --bg-sidebar: #FFFFFF;
+  --text: #212529;
+  --text-secondary: #495057;
+  --muted: #868E96;
+  --border: #E9ECEF;
+  --border-strong: #DEE2E6;
+  --shadow-sm: 0 2px 8px rgba(17, 24, 39, 0.04);
+  --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.07);
+  --shadow-lg: 0 20px 48px rgba(17, 24, 39, 0.14);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --header-h: 64px;
+  --sidebar-w: 256px;
+  --bottom-nav-h: 68px;
+  --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="dark"] {
+  --primary: #5C7CFA;
+  --primary-hover: #4C6EF5;
+  --primary-soft: rgba(92, 124, 250, 0.18);
+  --primary-grad: linear-gradient(135deg, #3B5BDB 0%, #748FFC 100%);
+  --success: #20C997;
+  --success-soft: rgba(32, 201, 151, 0.16);
+  --warning: #FCC419;
+  --warning-soft: rgba(252, 196, 25, 0.16);
+  --warning-text: #FFE066;
+  --danger: #FF6B6B;
+  --danger-soft: rgba(255, 107, 107, 0.16);
+
+  --bg: #1A1B1E;
+  --bg-elevated: #25262B;
+  --bg-subtle: #2C2E33;
+  --bg-sidebar: #1F2024;
+  --text: #E9ECEF;
+  --text-secondary: #C1C2C5;
+  --muted: #909296;
+  --border: #2E3036;
+  --border-strong: #3B3D45;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 24px 54px rgba(0, 0, 0, 0.52);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* ===== Auth Screen ===== */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(59, 91, 219, 0.16), transparent 42%),
+    radial-gradient(circle at 85% 80%, rgba(18, 184, 134, 0.14), transparent 40%),
+    var(--bg);
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: fadeSlideUp 0.35s ease;
+}
+
+@media (min-width: 860px) {
+  .auth-shell {
+    grid-template-columns: 1.05fr 1fr;
+  }
+}
+
+.auth-hero {
+  background: var(--primary-grad);
+  color: #FFFFFF;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-hero::after {
+  content: '';
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  right: -80px;
+  bottom: -90px;
+  pointer-events: none;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.auth-brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+}
+
+.auth-hero-copy {
+  margin: 28px 0;
+}
+
+.auth-hero-copy h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+  line-height: 1.22;
+  font-weight: 800;
+}
+
+.auth-hero-copy p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 15px;
+}
+
+.auth-feature-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.auth-feature-pill {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12.5px;
+  font-weight: 500;
+  backdrop-filter: blur(6px);
+}
+
+.auth-card {
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 520px) {
+  .auth-card {
+    padding: 40px 40px;
+  }
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  margin-bottom: 24px;
+}
+
+.auth-tab {
+  min-height: 40px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  transition: var(--transition);
+}
+
+.auth-tab.active {
+  background: var(--bg-elevated);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.auth-subtitle {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ===== App Shell Layout ===== */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  backdrop-filter: blur(12px);
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.header-brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.header-title-mobile {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  position: relative;
+  transition: var(--transition);
+}
+
+.icon-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.notif-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 2px var(--bg-elevated);
+}
+
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  min-height: 42px;
+  transition: var(--transition);
+}
+
+.user-pill:hover {
+  background: var(--primary-soft);
+}
+
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary-grad);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.user-name-label {
+  display: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .user-pill {
+    padding: 4px 12px 4px 4px;
+  }
+  .user-name-label {
+    display: inline;
+  }
+}
+
+.app-body {
+  flex: 1;
+  display: flex;
+}
+
+/* Desktop Sidebar */
+.sidebar {
+  display: none;
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  padding: 20px 14px;
+  flex-direction: column;
+  justify-content: space-between;
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+}
+
+@media (min-width: 1024px) {
+  .sidebar {
+    display: flex;
+  }
+  .bottom-nav {
+    display: none !important;
+  }
+  .fab-btn {
+    display: none !important;
+  }
+  .top-header {
+    padding: 0 24px;
+  }
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-item {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  transition: var(--transition);
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.sidebar-focus-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.focus-timer-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.focus-timer-clock {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.focus-timer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 16px calc(var(--bottom-nav-h) + 32px);
+}
+
+@media (min-width: 1024px) {
+  .main-content {
+    padding: 28px 32px 48px;
+  }
+}
+
+.content-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  animation: fadeIn 0.22s ease;
+}
+
+/* Mobile Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  height: var(--bottom-nav-h);
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px 8px env(safe-area-inset-bottom);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: var(--radius-md);
+  min-height: 48px;
+  transition: var(--transition);
+}
+
+.bottom-nav-item.active {
+  color: var(--primary);
+}
+
+.bottom-nav-item.active .bottom-nav-pill {
+  background: var(--primary-soft);
+}
+
+.bottom-nav-pill {
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  transition: var(--transition);
+}
+
+.fab-btn {
+  position: fixed;
+  right: 18px;
+  bottom: calc(var(--bottom-nav-h) + 16px);
+  z-index: 46;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--primary-grad);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(59, 91, 219, 0.36);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fab-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.fab-btn:active {
+  transform: scale(0.96);
+}
+
+/* ===== Page Headers & Actions ===== */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn-lg {
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+}
+
+.btn-primary {
+  background: var(--primary-grad);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(59, 91, 219, 0.28);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-subtle);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
+.btn-danger-soft {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn-ghost {
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.btn-ghost:hover {
+  background: var(--bg-subtle);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* ===== Forms ===== */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 560px) {
+  .form-row-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  outline: none;
+}
+
+.form-textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.form-input.is-error,
+.form-select.is-error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.form-error {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.pass-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.pass-toggle:hover {
+  color: var(--text);
+  background: var(--bg-subtle);
+}
+
+/* ===== Cards & Grids ===== */
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 720px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ===== Dashboard / Today Hero ===== */
+.hero-progress-card {
+  background: linear-gradient(135deg, rgba(59, 91, 219, 0.08) 0%, rgba(18, 184, 134, 0.08) 100%);
+  border: 1px solid rgba(59, 91, 219, 0.18);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+@media (min-width: 720px) {
+  .hero-progress-card {
+    grid-template-columns: 1.5fr 1fr;
+    padding: 24px;
+  }
+}
+
+.hero-stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.02em;
+}
+
+.progress-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #12B886, #20C997);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.kpi-mini {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.kpi-mini-num {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.kpi-mini-label {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ===== Task Card ===== */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 680px) {
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+.task-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px 14px 18px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.task-color-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--subject-color, var(--primary));
+}
+
+.task-check {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  margin-top: 2px;
+  border-radius: 7px;
+  border: 2px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  transition: var(--transition);
+  background: var(--bg-elevated);
+}
+
+.task-check:hover {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.task-check.checked {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.task-body {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.task-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task-title {
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0;
+  word-break: break-word;
+}
+
+.task-card.is-done {
+  opacity: 0.72;
+  background: var(--bg-subtle);
+}
+
+.task-card.is-done .task-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.task-subject-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-high {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.badge-medium {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.badge-low {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.badge-overdue {
+  background: var(--danger);
+  color: #fff;
+}
+
+.badge-category {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.task-mini-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: var(--transition);
+}
+
+.task-mini-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.task-mini-btn.delete:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ===== Filter Chips ===== */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+
+.chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.sched-mobile-wrap {
+  display: block;
+}
+
+.sched-desktop-wrap {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .sched-mobile-wrap {
+    display: none;
+  }
+  .sched-desktop-wrap {
+    display: block;
+  }
+}
+
+/* ===== Schedule Cards & Desktop Weekly Grid ===== */
+.day-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.day-pill {
+  padding: 8px 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 58px;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.day-pill-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.day-pill-num {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.day-pill.is-today {
+  border-color: var(--primary);
+}
+
+.day-pill.active {
+  background: var(--primary-grad);
+  border-color: transparent;
+  color: #fff;
+}
+
+.day-pill.active .day-pill-name {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.schedule-item-card {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.schedule-item-card.is-live {
+  border-color: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+
+.sched-time-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sched-time-start {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.sched-time-end {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sched-info-col {
+  border-left: 4px solid var(--subject-color, var(--primary));
+  padding-left: 12px;
+  min-width: 0;
+}
+
+.sched-subject-name {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.sched-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(112px, 1fr));
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.week-col {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.week-col-header {
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.week-col-header.is-today {
+  background: var(--primary-grad);
+  color: #fff;
+}
+
+.week-col-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.week-class-block {
+  border-radius: 10px;
+  padding: 10px 11px;
+  color: #fff;
+  background: var(--subject-color, var(--primary));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+
+.week-class-block:hover {
+  transform: translateY(-2px);
+}
+
+.week-class-time {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.week-class-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 2px 0;
+}
+
+.week-class-room {
+  font-size: 11.5px;
+  opacity: 0.88;
+}
+
+/* ===== Subjects & Categories ===== */
+.subject-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.subject-card-top {
+  height: 6px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--subject-color, var(--primary));
+}
+
+.color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.color-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: transform 0.15s ease;
+}
+
+.color-swatch.active {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 4px var(--text);
+}
+
+/* ===== Statistics ===== */
+.stats-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 720px) {
+  .stats-kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.stat-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-box-num {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.stat-box-label {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* ===== Notifications Dropdown ===== */
+.notif-wrapper {
+  position: relative;
+}
+
+.notif-dropdown {
+  position: absolute;
+  right: 0;
+  top: 50px;
+  width: min(350px, calc(100vw - 24px));
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+  overflow: hidden;
+  animation: fadeSlideUp 0.18s ease;
+}
+
+.notif-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.notif-list {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.notif-item.unread {
+  background: var(--primary-soft);
+}
+
+/* ===== Modals ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  animation: fadeIn 0.18s ease;
+}
+
+@media (min-width: 600px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 540px;
+  max-height: 92vh;
+  background: var(--bg-elevated);
+  border-radius: 20px 20px 0 0;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fadeSlideUp 0.22s ease;
+}
+
+@media (min-width: 600px) {
+  .modal-dialog {
+    border-radius: 18px;
+  }
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: var(--bg-subtle);
+}
+
+/* ===== Toasts ===== */
+.toast-container {
+  position: fixed;
+  bottom: calc(var(--bottom-nav-h) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .toast-container {
+    bottom: 24px;
+    left: auto;
+    right: 24px;
+    transform: none;
+  }
+}
+
+.toast {
+  pointer-events: auto;
+  background: #1E2025;
+  color: #FFFFFF;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  animation: fadeSlideUp 0.2s ease;
+}
+
+.toast.toast-success {
+  border-left: 4px solid var(--success);
+}
+
+.toast.toast-error {
+  border-left: 4px solid var(--danger);
+}
+
+.toast.toast-info {
+  border-left: 4px solid var(--primary);
+}
+
+.toast-undo {
+  color: #748FFC;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.toast-undo:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ===== Empty & Skeleton States ===== */
+.empty-state {
+  text-align: center;
+  padding: 38px 20px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+
+.empty-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+}
+
+.empty-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.empty-text {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin: 0 0 16px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--border) 50%, var(--bg-subtle) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: var(--radius-md);
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 120;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.seg-btn {
+  min-height: 42px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 13px;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.seg-btn.active-low {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.seg-btn.active-medium {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--warning-text);
+}
+
+.seg-btn.active-high {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.seg-btn.active-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script>
+(function (global) {
+  const DB_KEY = 'studyplanner_standalone_db_v1';
+  const TOKEN_KEY = 'sp_standalone_token';
+  const CACHE_KEY = 'sp_standalone_cache_v1';
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function uid() {
+    if (global.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'id-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
+  }
+
+  function hashSimple(str) {
+    let h1 = 0x811c9dc5;
+    let h2 = 0xdeadbeef;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 0x01000193);
+      h2 = Math.imul(h2 ^ ch, 2654435761);
+    }
+    return (h1 >>> 0).toString(16) + ':' + (h2 >>> 0).toString(16);
+  }
+
+  function makeErr(msg, status = 400, field = null, details = null) {
+    const err = new Error(msg);
+    err.status = status;
+    err.field = field;
+    err.details = details;
+    return err;
+  }
+
+  function loadDb() {
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) {
+        return Object.assign(
+          { users: [], sessions: [], settings: [], subjects: [], categories: [], tasks: [], scheduleItems: [], reminders: [], notifications: [] },
+          JSON.parse(raw)
+        );
+      }
+    } catch {}
+    return { users: [], sessions: [], settings: [], subjects: [], categories: [], tasks: [], scheduleItems: [], reminders: [], notifications: [] };
+  }
+
+  function saveDb(db) {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  }
+
+  function toDateOnly(d) {
+    const dt = d instanceof Date ? d : new Date(d);
+    if (Number.isNaN(dt.getTime())) return null;
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+
+  function parseLocalDate(str) {
+    if (!str) return new Date();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+    return new Date(str);
+  }
+
+  function addDays(d, days) {
+    const dt = d instanceof Date ? new Date(d) : new Date(d);
+    return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + days, dt.getHours(), dt.getMinutes(), dt.getSeconds());
+  }
+
+  function getStartOfWeek(d) {
+    const dt = d instanceof Date ? new Date(d) : new Date(d);
+    const day = dt.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + diff, 0, 0, 0, 0);
+  }
+
+  function getIsoWeekNumber(d) {
+    const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = dt.getUTCDay() || 7;
+    dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+    return Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+  }
+
+  function getWeekParity(d) {
+    return getIsoWeekNumber(d) % 2 === 0 ? 'even_week' : 'odd_week';
+  }
+
+  function parseTimeMin(str) {
+    const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(str || '').trim());
+    return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+  }
+
+  function seedCategories(db, userId) {
+    [
+      { name: 'Домашняя работа', color: '#3B5BDB' },
+      { name: 'Лабораторная', color: '#12B886' },
+      { name: 'Проект', color: '#7950F2' },
+      { name: 'Контрольная', color: '#F59F00' },
+      { name: 'Экзамен', color: '#E03131' },
+    ].forEach((c) => db.categories.push({ id: uid(), userId, name: c.name, color: c.color }));
+  }
+
+  function updateOverdue(db) {
+    const now = Date.now();
+    let changed = false;
+    for (const t of db.tasks) {
+      if (t.status !== 'done' && new Date(t.deadline).getTime() < now && t.status !== 'overdue') {
+        t.status = 'overdue';
+        changed = true;
+      }
+    }
+    if (changed) saveDb(db);
+  }
+
+  function sendDueReminders(db) {
+    const now = Date.now();
+    let changed = false;
+    for (const r of db.reminders) {
+      if (r.isSent) continue;
+      if (new Date(r.remindAt).getTime() > now) continue;
+      const task = db.tasks.find((t) => t.id === r.taskId);
+      r.isSent = true;
+      changed = true;
+      if (!task || task.status === 'done') continue;
+      const settings = db.settings.find((s) => s.userId === task.userId);
+      if (settings && settings.notifyEnabled === false) continue;
+      const sub = db.subjects.find((s) => s.id === task.subjectId);
+      db.notifications.unshift({
+        id: uid(),
+        userId: task.userId,
+        taskId: task.id,
+        reminderId: r.id,
+        channel: r.channel,
+        title: 'Напоминание: ' + task.title,
+        body: (sub ? sub.title + ' · ' : '') + 'Срок: ' + new Date(task.deadline).toLocaleString('ru-RU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        createdAt: new Date().toISOString(),
+        isRead: false,
+      });
+    }
+    if (changed) saveDb(db);
+  }
+
+  function enrichTask(db, t) {
+    return {
+      ...t,
+      subject: db.subjects.find((s) => s.id === t.subjectId) || null,
+      category: t.categoryId ? db.categories.find((c) => c.id === t.categoryId) || null : null,
+      reminders: db.reminders.filter((r) => r.taskId === t.id),
+    };
+  }
+
+  class LocalApiClient {
+    getToken() { return localStorage.getItem(TOKEN_KEY); }
+    setToken(t) { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); }
+    getCache(k, fb = null) {
+      try { const p = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); return k in p ? p[k] : fb; } catch { return fb; }
+    }
+    setCache(k, v) {
+      try { const p = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); p[k] = v; localStorage.setItem(CACHE_KEY, JSON.stringify(p)); } catch {}
+    }
+    clearCache() { localStorage.removeItem(CACHE_KEY); }
+
+    _auth(db) {
+      const token = this.getToken();
+      const s = db.sessions.find((item) => item.token === token);
+      if (!s) throw makeErr('Требуется авторизация', 401);
+      const u = db.users.find((item) => item.id === s.userId);
+      if (!u) throw makeErr('Пользователь не найден', 401);
+      return u;
+    }
+
+    async register({ email, password, name }) {
+      const db = loadDb();
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanName = String(name || '').trim();
+      const rawPass = String(password || '');
+      if (!EMAIL_RE.test(cleanEmail)) throw makeErr('Введите корректный адрес e-mail', 400, 'email');
+      if (rawPass.length < 8) throw makeErr('Пароль должен содержать не менее 8 символов', 400, 'password');
+      if (!cleanName) throw makeErr('Введите ваше имя', 400, 'name');
+      if (db.users.some((u) => u.email === cleanEmail)) throw makeErr('Пользователь с таким e-mail уже зарегистрирован', 409, 'email');
+
+      const user = { id: uid(), email: cleanEmail, passwordHash: hashSimple(rawPass), name: cleanName, createdAt: new Date().toISOString() };
+      const settings = { id: uid(), userId: user.id, theme: 'system', defaultRemindMin: 60, notifyEnabled: true };
+      db.users.push(user);
+      db.settings.push(settings);
+      seedCategories(db, user.id);
+      const token = uid();
+      db.sessions.push({ token, userId: user.id });
+      saveDb(db);
+      return { user: { id: user.id, email: user.email, name: user.name, createdAt: user.createdAt }, settings, token };
+    }
+
+    async login({ email, password }) {
+      const db = loadDb();
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const rawPass = String(password || '');
+      if (!EMAIL_RE.test(cleanEmail)) throw makeErr('Введите корректный e-mail', 400, 'email');
+      if (!rawPass) throw makeErr('Введите пароль', 400, 'password');
+      const user = db.users.find((u) => u.email === cleanEmail);
+      if (!user || user.passwordHash !== hashSimple(rawPass)) throw makeErr('Неверный e-mail или пароль', 401, 'email');
+      const token = uid();
+      db.sessions.push({ token, userId: user.id });
+      saveDb(db);
+      const settings = db.settings.find((s) => s.userId === user.id) || { userId: user.id, theme: 'system', defaultRemindMin: 60, notifyEnabled: true };
+      return { token, user: { id: user.id, email: user.email, name: user.name, createdAt: user.createdAt }, settings };
+    }
+
+    async loginDemo() {
+      const db = loadDb();
+      const demoEmail = 'student@studyplanner.ru';
+      let user = db.users.find((u) => u.email === demoEmail);
+      if (!user) {
+        user = { id: uid(), email: demoEmail, passwordHash: hashSimple('StudyPass2026!'), name: 'Алексей (ИСиП 24-01)', createdAt: new Date().toISOString() };
+        db.users.push(user);
+        db.settings.push({ id: uid(), userId: user.id, theme: 'system', defaultRemindMin: 60, notifyEnabled: true });
+        seedCategories(db, user.id);
+        const cats = db.categories.filter((c) => c.userId === user.id);
+        const catId = (n) => (cats.find((c) => c.name === n) || cats[0])?.id || null;
+        const subjects = [
+          { id: uid(), userId: user.id, title: 'Высшая математика', teacher: 'Смирнова Е.В.', color: '#3B5BDB' },
+          { id: uid(), userId: user.id, title: 'Базы данных', teacher: 'Козлов А.И.', color: '#12B886' },
+          { id: uid(), userId: user.id, title: 'Веб-разработка', teacher: 'Новиков Д.С.', color: '#7950F2' },
+          { id: uid(), userId: user.id, title: 'История России', teacher: 'Волкова О.П.', color: '#F59F00' },
+          { id: uid(), userId: user.id, title: 'Английский язык', teacher: 'Петрова М.А.', color: '#E03131' },
+        ];
+        db.subjects.push(...subjects);
+        const now = new Date();
+        const ws = getStartOfWeek(now);
+        const isoT = (off, h, m = 0) => { const d = addDays(now, off); d.setHours(h, m, 0, 0); return d.toISOString(); };
+        const isoW = (idx, h, m = 0) => { const d = addDays(ws, idx); d.setHours(h, m, 0, 0); return d.toISOString(); };
+        [
+          [0, 1, '09:00', '10:30', 'ауд. 214'], [1, 1, '11:00', '12:30', 'ауд. 305'],
+          [2, 2, '10:00', '11:30', 'лаб. 402'], [4, 2, '13:00', '14:30', 'ауд. 108'],
+          [0, 3, '09:00', '10:30', 'ауд. 214'], [3, 3, '13:00', '14:30', 'ауд. 115'],
+          [1, 4, '11:00', '12:30', 'лаб. 305'], [2, 4, '14:00', '15:30', 'лаб. 402'],
+          [3, 5, '09:30', '11:00', 'ауд. 115'], [4, 5, '12:00', '13:30', 'ауд. 108'],
+          [2, 6, '10:00', '11:30', 'Онлайн'],
+        ].forEach(([si, dow, st, en, rm]) => {
+          db.scheduleItems.push({ id: uid(), userId: user.id, subjectId: subjects[si].id, dayOfWeek: dow, startTime: st, endTime: en, room: rm, repeatType: 'weekly' });
+        });
+        const t1 = { id: uid(), userId: user.id, subjectId: subjects[3].id, categoryId: catId('Проект'), title: 'Реферат по истории: реформы XIX века', description: 'Подготовить 10 страниц и список источников по ГОСТ.', deadline: isoT(0, 19, 0), priority: 'high', status: 'in_progress', completedAt: null };
+        db.tasks.push(
+          t1,
+          { id: uid(), userId: user.id, subjectId: subjects[1].id, categoryId: catId('Лабораторная'), title: 'Лабораторная №4: Нормализация БД', description: 'ER-диаграмма и SQL до 3НФ.', deadline: isoT(1, 18, 0), priority: 'medium', status: 'new', completedAt: null },
+          { id: uid(), userId: user.id, subjectId: subjects[2].id, categoryId: catId('Проект'), title: 'Сверстать адаптивную панель задач', description: 'Мобильное меню и тёмная тема.', deadline: isoT(2, 21, 0), priority: 'high', status: 'in_progress', completedAt: null },
+          { id: uid(), userId: user.id, subjectId: subjects[0].id, categoryId: catId('Контрольная'), title: 'Подготовка к контрольной по интегралам', description: 'Варианты 1–6 из методички.', deadline: isoT(4, 12, 0), priority: 'high', status: 'new', completedAt: null },
+          { id: uid(), userId: user.id, subjectId: subjects[4].id, categoryId: catId('Домашняя работа'), title: 'Эссе на тему Future Tech (250 слов)', description: 'Лексика Unit 5.', deadline: isoT(5, 16, 0), priority: 'low', status: 'new', completedAt: null },
+          { id: uid(), userId: user.id, subjectId: subjects[0].id, categoryId: catId('Домашняя работа'), title: 'Решить задачи №12–18 (пределы)', description: '', deadline: isoW(0, 18, 0), priority: 'medium', status: 'done', completedAt: isoW(0, 15, 20) },
+          { id: uid(), userId: user.id, subjectId: subjects[1].id, categoryId: catId('Лабораторная'), title: 'Лабораторная №3: Запросы JOIN', description: '', deadline: isoW(1, 20, 0), priority: 'medium', status: 'done', completedAt: isoW(1, 17, 45) },
+          { id: uid(), userId: user.id, subjectId: subjects[2].id, categoryId: catId('Домашняя работа'), title: 'Настроить REST API и валидацию', description: '', deadline: isoW(2, 19, 0), priority: 'high', status: 'done', completedAt: isoW(2, 16, 10) },
+          { id: uid(), userId: user.id, subjectId: subjects[4].id, categoryId: catId('Домашняя работа'), title: 'Выучить 30 терминов IT-лексики', description: '', deadline: isoW(3, 12, 0), priority: 'low', status: 'done', completedAt: isoW(3, 10, 5) }
+        );
+        db.reminders.push({ id: uid(), taskId: t1.id, remindAt: new Date(new Date(t1.deadline).getTime() - 3600000).toISOString(), channel: 'push', isSent: false });
+      }
+      const token = uid();
+      db.sessions.push({ token, userId: user.id });
+      saveDb(db);
+      const settings = db.settings.find((s) => s.userId === user.id);
+      return { token, user: { id: user.id, email: user.email, name: user.name, createdAt: user.createdAt }, settings };
+    }
+
+    async logout() {
+      const db = loadDb();
+      const t = this.getToken();
+      db.sessions = db.sessions.filter((s) => s.token !== t);
+      saveDb(db);
+      return { ok: true };
+    }
+
+    async me() {
+      const db = loadDb();
+      const u = this._auth(db);
+      const settings = db.settings.find((s) => s.userId === u.id) || { userId: u.id, theme: 'system', defaultRemindMin: 60, notifyEnabled: true };
+      return { user: { id: u.id, email: u.email, name: u.name, createdAt: u.createdAt }, settings };
+    }
+
+    async updateProfile({ name }) {
+      const db = loadDb();
+      const u = this._auth(db);
+      const clean = String(name || '').trim();
+      if (!clean) throw makeErr('Имя не может быть пустым', 400, 'name');
+      u.name = clean;
+      saveDb(db);
+      return { user: { id: u.id, email: u.email, name: u.name, createdAt: u.createdAt } };
+    }
+
+    async changePassword({ oldPassword, newPassword }) {
+      const db = loadDb();
+      const u = this._auth(db);
+      if (u.passwordHash !== hashSimple(String(oldPassword || ''))) throw makeErr('Неверный текущий пароль', 400, 'oldPassword');
+      if (!newPassword || String(newPassword).length < 8) throw makeErr('Новый пароль должен содержать не менее 8 символов', 400, 'newPassword');
+      u.passwordHash = hashSimple(String(newPassword));
+      saveDb(db);
+      return { ok: true };
+    }
+
+    async getSettings() {
+      const db = loadDb();
+      const u = this._auth(db);
+      return db.settings.find((s) => s.userId === u.id);
+    }
+
+    async updateSettings(payload) {
+      const db = loadDb();
+      const u = this._auth(db);
+      let s = db.settings.find((item) => item.userId === u.id);
+      if (!s) { s = { id: uid(), userId: u.id, theme: 'system', defaultRemindMin: 60, notifyEnabled: true }; db.settings.push(s); }
+      if (payload.theme !== undefined) s.theme = payload.theme;
+      if (payload.defaultRemindMin !== undefined) s.defaultRemindMin = Math.max(1, Number(payload.defaultRemindMin));
+      if (payload.notifyEnabled !== undefined) s.notifyEnabled = Boolean(payload.notifyEnabled);
+      saveDb(db);
+      return s;
+    }
+
+    async getSubjects() { const db = loadDb(); const u = this._auth(db); return db.subjects.filter((s) => s.userId === u.id); }
+    async createSubject({ title, teacher, color }) {
+      const db = loadDb(); const u = this._auth(db);
+      const clean = String(title || '').trim();
+      if (!clean) throw makeErr('Название предмета обязательно', 400, 'title');
+      const s = { id: uid(), userId: u.id, title: clean, teacher: String(teacher || '').trim(), color: color || '#3B5BDB' };
+      db.subjects.push(s); saveDb(db); return s;
+    }
+    async updateSubject(id, data) {
+      const db = loadDb(); const u = this._auth(db);
+      const s = db.subjects.find((item) => item.id === id && item.userId === u.id);
+      if (!s) throw makeErr('Предмет не найден', 404);
+      if (data.title !== undefined) { const c = String(data.title).trim(); if (!c) throw makeErr('Название обязательно', 400); s.title = c; }
+      if (data.teacher !== undefined) s.teacher = String(data.teacher || '').trim();
+      if (data.color !== undefined) s.color = data.color;
+      saveDb(db); return s;
+    }
+    async deleteSubject(id, confirm = false) {
+      const db = loadDb(); const u = this._auth(db);
+      const idx = db.subjects.findIndex((item) => item.id === id && item.userId === u.id);
+      if (idx === -1) throw makeErr('Предмет не найден', 404);
+      const lt = db.tasks.filter((t) => t.userId === u.id && t.subjectId === id);
+      const ls = db.scheduleItems.filter((s) => s.userId === u.id && s.subjectId === id);
+      if ((lt.length > 0 || ls.length > 0) && !confirm) {
+        throw makeErr('К предмету привязано заданий: ' + lt.length + ', занятий: ' + ls.length + '. Подтвердите удаление.', 409, null, { requiresConfirmation: true, taskCount: lt.length, scheduleCount: ls.length });
+      }
+      const rIds = new Set(lt.map((t) => t.id));
+      db.reminders = db.reminders.filter((r) => !rIds.has(r.taskId));
+      db.tasks = db.tasks.filter((t) => !(t.userId === u.id && t.subjectId === id));
+      db.scheduleItems = db.scheduleItems.filter((s) => !(s.userId === u.id && s.subjectId === id));
+      db.subjects.splice(idx, 1); saveDb(db); return { ok: true };
+    }
+
+    async getCategories() { const db = loadDb(); const u = this._auth(db); return db.categories.filter((c) => c.userId === u.id); }
+    async createCategory({ name, color }) {
+      const db = loadDb(); const u = this._auth(db);
+      const clean = String(name || '').trim();
+      if (!clean) throw makeErr('Название категории обязательно', 400);
+      const c = { id: uid(), userId: u.id, name: clean, color: color || '#3B5BDB' };
+      db.categories.push(c); saveDb(db); return c;
+    }
+    async updateCategory(id, data) {
+      const db = loadDb(); const u = this._auth(db);
+      const c = db.categories.find((item) => item.id === id && item.userId === u.id);
+      if (!c) throw makeErr('Категория не найдена', 404);
+      if (data.name !== undefined) c.name = String(data.name).trim();
+      if (data.color !== undefined) c.color = data.color;
+      saveDb(db); return c;
+    }
+    async deleteCategory(id) {
+      const db = loadDb(); const u = this._auth(db);
+      db.categories = db.categories.filter((c) => !(c.id === id && c.userId === u.id));
+      db.tasks.forEach((t) => { if (t.userId === u.id && t.categoryId === id) t.categoryId = null; });
+      saveDb(db); return { ok: true };
+    }
+
+    async getTasks() {
+      const db = loadDb(); const u = this._auth(db);
+      updateOverdue(db);
+      return db.tasks.filter((t) => t.userId === u.id).sort((a, b) => new Date(a.deadline) - new Date(b.deadline)).map((t) => enrichTask(db, t));
+    }
+    async createTask(data) {
+      const db = loadDb(); const u = this._auth(db);
+      const title = String(data.title || '').trim();
+      if (!title) throw makeErr('Название задания обязательно', 400, 'title');
+      const dl = new Date(data.deadline);
+      if (Number.isNaN(dl.getTime()) || dl.getTime() <= Date.now()) throw makeErr('Срок нового задания не может быть в прошлом', 400, 'deadline');
+      const task = {
+        id: uid(), userId: u.id, subjectId: data.subjectId, categoryId: data.categoryId || null,
+        title, description: String(data.description || '').trim(), deadline: dl.toISOString(),
+        priority: data.priority || 'medium', status: 'new', completedAt: null,
+      };
+      db.tasks.push(task);
+      if (data.createDefaultReminder !== false && data.remindAt !== null) {
+        const s = db.settings.find((item) => item.userId === u.id);
+        const mins = s ? s.defaultRemindMin : 60;
+        const rAt = data.remindAt ? new Date(data.remindAt) : new Date(dl.getTime() - mins * 60000);
+        if (rAt.getTime() <= dl.getTime()) {
+          db.reminders.push({ id: uid(), taskId: task.id, remindAt: rAt.toISOString(), channel: data.remindChannel || 'push', isSent: false });
+        }
+      }
+      saveDb(db);
+      return enrichTask(db, task);
+    }
+    async updateTask(id, data) {
+      const db = loadDb(); const u = this._auth(db);
+      const t = db.tasks.find((item) => item.id === id && item.userId === u.id);
+      if (!t) throw makeErr('Задание не найдено', 404);
+      if (data.title !== undefined) { const c = String(data.title).trim(); if (!c) throw makeErr('Название обязательно', 400); t.title = c; }
+      if (data.description !== undefined) t.description = String(data.description || '').trim();
+      if (data.subjectId !== undefined) t.subjectId = data.subjectId;
+      if (data.categoryId !== undefined) t.categoryId = data.categoryId || null;
+      if (data.priority !== undefined) t.priority = data.priority;
+      if (data.deadline !== undefined) {
+        const dt = new Date(data.deadline);
+        if (Number.isNaN(dt.getTime())) throw makeErr('Некорректный срок', 400);
+        t.deadline = dt.toISOString();
+        if (dt.getTime() > Date.now() && t.status === 'overdue') t.status = 'in_progress';
+      }
+      saveDb(db); return enrichTask(db, t);
+    }
+    async deleteTask(id) {
+      const db = loadDb(); const u = this._auth(db);
+      db.reminders = db.reminders.filter((r) => r.taskId !== id);
+      db.tasks = db.tasks.filter((t) => !(t.id === id && t.userId === u.id));
+      saveDb(db); return { ok: true };
+    }
+    async markTaskDone(id) {
+      const db = loadDb(); const u = this._auth(db);
+      const t = db.tasks.find((item) => item.id === id && item.userId === u.id);
+      if (!t) throw makeErr('Задание не найдено', 404);
+      t.status = 'done'; t.completedAt = new Date().toISOString();
+      saveDb(db); return enrichTask(db, t);
+    }
+    async reopenTask(id) {
+      const db = loadDb(); const u = this._auth(db);
+      const t = db.tasks.find((item) => item.id === id && item.userId === u.id);
+      if (!t) throw makeErr('Задание не найдено', 404);
+      t.completedAt = null;
+      t.status = new Date(t.deadline).getTime() < Date.now() ? 'overdue' : 'in_progress';
+      saveDb(db); return enrichTask(db, t);
+    }
+    async addReminder(taskId, data = {}) {
+      const db = loadDb(); const u = this._auth(db);
+      const t = db.tasks.find((item) => item.id === taskId && item.userId === u.id);
+      if (!t) throw makeErr('Задание не найдено', 404);
+      const s = db.settings.find((item) => item.userId === u.id);
+      const mins = s ? s.defaultRemindMin : 60;
+      const dlMs = new Date(t.deadline).getTime();
+      const target = data.remindAt ? new Date(data.remindAt) : new Date(dlMs - mins * 60000);
+      if (target.getTime() > dlMs) throw makeErr('Напоминание не может быть позже срока задания', 400);
+      const rem = { id: uid(), taskId: t.id, remindAt: target.toISOString(), channel: data.channel || 'push', isSent: false };
+      db.reminders.push(rem); saveDb(db); return rem;
+    }
+    async deleteReminder(id) {
+      const db = loadDb(); this._auth(db);
+      db.reminders = db.reminders.filter((r) => r.id !== id);
+      saveDb(db); return { ok: true };
+    }
+
+    async getWeekSchedule(weekStartInput) {
+      const db = loadDb(); const u = this._auth(db);
+      const start = getStartOfWeek(weekStartInput ? parseLocalDate(weekStartInput) : new Date());
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(start, i);
+        const dow = d.getDay() === 0 ? 7 : d.getDay();
+        const parity = getWeekParity(d);
+        const dateStr = toDateOnly(d);
+        const classes = db.scheduleItems
+          .filter((s) => s.userId === u.id && s.dayOfWeek === dow && (s.repeatType === 'weekly' || s.repeatType === parity))
+          .sort((a, b) => parseTimeMin(a.startTime) - parseTimeMin(b.startTime))
+          .map((s) => ({ ...s, durationMin: parseTimeMin(s.endTime) - parseTimeMin(s.startTime), subject: db.subjects.find((sub) => sub.id === s.subjectId) || null }));
+        const tasks = db.tasks
+          .filter((t) => t.userId === u.id && toDateOnly(t.deadline) === dateStr)
+          .map((t) => enrichTask(db, t));
+        days.push({ date: dateStr, dayOfWeek: dow, weekParity: parity, classes, tasks });
+      }
+      return { weekStart: toDateOnly(start), weekEnd: toDateOnly(addDays(start, 6)), weekParity: getWeekParity(start), days };
+    }
+
+    _validateSchedule(db, userId, item, ignoreId = null) {
+      const s = parseTimeMin(item.startTime);
+      const e = parseTimeMin(item.endTime);
+      if (Number.isNaN(s) || Number.isNaN(e) || e <= s) throw makeErr('Время окончания должно быть позже времени начала', 400);
+      for (const other of db.scheduleItems.filter((x) => x.userId === userId && x.id !== ignoreId)) {
+        if (other.dayOfWeek !== item.dayOfWeek) continue;
+        const rep = item.repeatType === 'weekly' || other.repeatType === 'weekly' || item.repeatType === other.repeatType;
+        if (!rep) continue;
+        const os = parseTimeMin(other.startTime);
+        const oe = parseTimeMin(other.endTime);
+        if (s < oe && os < e) {
+          const sub = db.subjects.find((sb) => sb.id === other.subjectId);
+          throw makeErr('Пересечение с занятием «' + (sub ? sub.title : 'Предмет') + '» (' + other.startTime + '–' + other.endTime + ')', 409);
+        }
+      }
+    }
+
+    async addScheduleItem(data) {
+      const db = loadDb(); const u = this._auth(db);
+      const item = { id: uid(), userId: u.id, subjectId: data.subjectId, dayOfWeek: Number(data.dayOfWeek), startTime: data.startTime, endTime: data.endTime, room: String(data.room || '').trim(), repeatType: data.repeatType || 'weekly' };
+      this._validateSchedule(db, u.id, item);
+      db.scheduleItems.push(item); saveDb(db); return item;
+    }
+    async updateScheduleItem(id, data) {
+      const db = loadDb(); const u = this._auth(db);
+      const item = db.scheduleItems.find((x) => x.id === id && x.userId === u.id);
+      if (!item) throw makeErr('Занятие не найдено', 404);
+      Object.assign(item, { subjectId: data.subjectId ?? item.subjectId, dayOfWeek: Number(data.dayOfWeek ?? item.dayOfWeek), startTime: data.startTime ?? item.startTime, endTime: data.endTime ?? item.endTime, room: String(data.room ?? item.room).trim(), repeatType: data.repeatType ?? item.repeatType });
+      this._validateSchedule(db, u.id, item, id);
+      saveDb(db); return item;
+    }
+    async deleteScheduleItem(id) {
+      const db = loadDb(); const u = this._auth(db);
+      db.scheduleItems = db.scheduleItems.filter((x) => !(x.id === id && x.userId === u.id));
+      saveDb(db); return { ok: true };
+    }
+
+    async getStats(fromInput, toInput) {
+      const db = loadDb(); const u = this._auth(db);
+      updateOverdue(db);
+      const fromDate = fromInput ? parseLocalDate(fromInput) : getStartOfWeek(new Date());
+      fromDate.setHours(0, 0, 0, 0);
+      const toDate = toInput ? parseLocalDate(toInput) : addDays(fromDate, 6);
+      toDate.setHours(23, 59, 59, 999);
+      const tasks = db.tasks.filter((t) => {
+        if (t.userId !== u.id) return false;
+        const dl = new Date(t.deadline).getTime();
+        return dl >= fromDate.getTime() && dl <= toDate.getTime();
+      });
+      const totalTasks = tasks.length;
+      const completedTasks = tasks.filter((t) => t.status === 'done').length;
+      const overdueTasks = tasks.filter((t) => t.status === 'overdue').length;
+      const inProgressTasks = tasks.filter((t) => t.status === 'new' || t.status === 'in_progress').length;
+      const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+      const dayMap = new Map();
+      const daysDiff = Math.min(31, Math.max(1, Math.round((toDate - fromDate) / 86400000) + 1));
+      for (let i = 0; i < daysDiff; i++) dayMap.set(toDateOnly(addDays(fromDate, i)), 0);
+      db.tasks.filter((t) => t.userId === u.id && t.status === 'done' && t.completedAt).forEach((t) => {
+        const k = toDateOnly(t.completedAt);
+        if (dayMap.has(k)) dayMap.set(k, dayMap.get(k) + 1);
+      });
+      const completedByDay = Array.from(dayMap.entries()).map(([date, count]) => ({ date, count }));
+      const bySubject = db.subjects.filter((s) => s.userId === u.id).map((s) => {
+        const st = tasks.filter((t) => t.subjectId === s.id);
+        const comp = st.filter((t) => t.status === 'done').length;
+        return { subjectId: s.id, title: s.title, color: s.color, total: st.length, completed: comp, active: st.length - comp, rate: st.length > 0 ? Math.round((comp / st.length) * 100) : 0 };
+      });
+      return { periodFrom: toDateOnly(fromDate), periodTo: toDateOnly(toDate), totalTasks, completedTasks, overdueTasks, inProgressTasks, completionRate, completedByDay, bySubject };
+    }
+
+    async getNotifications() {
+      const db = loadDb(); const u = this._auth(db);
+      sendDueReminders(db);
+      return db.notifications.filter((n) => n.userId === u.id);
+    }
+
+    async markNotificationsRead() {
+      const db = loadDb(); const u = this._auth(db);
+      db.notifications.forEach((n) => { if (n.userId === u.id) n.isRead = true; });
+      saveDb(db); return { ok: true };
+    }
+  }
+
+  global.spApi = new LocalApiClient();
+})(window);
+  </script>
+  <script>
+(function (global) {
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  const ICONS = {
+    home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/></svg>',
+    calendar: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    tasks: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    book: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    chart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.01 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+    moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+    close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  };
+
+  function icon(name) {
+    return ICONS[name] || '';
+  }
+
+  function applyTheme(themePref) {
+    const pref = themePref || 'system';
+    let effective = pref;
+    if (pref === 'system') {
+      effective = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', effective);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', effective === 'dark' ? '#1A1B1E' : '#3B5BDB');
+  }
+
+  function toast(message, type = 'info', options = {}) {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.innerHTML = `<span>${esc(message)}</span>`;
+    if (options.undoLabel && typeof options.onUndo === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo';
+      btn.textContent = options.undoLabel;
+      btn.onclick = () => {
+        options.onUndo();
+        el.remove();
+      };
+      el.appendChild(btn);
+    }
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(6px)';
+      setTimeout(() => el.remove(), 220);
+    }, options.duration || 4200);
+  }
+
+  function openModal({ title, bodyHtml, footerHtml = '', onMount }) {
+    const root = document.getElementById('modal-root');
+    root.innerHTML = `
+      <div class="modal-backdrop" id="sp-modal-backdrop">
+        <div class="modal-dialog" role="dialog" aria-modal="true">
+          <div class="modal-header">
+            <h3 class="modal-title">${esc(title)}</h3>
+            <button type="button" class="icon-btn" id="sp-modal-close" aria-label="Закрыть">${icon('close')}</button>
+          </div>
+          <div class="modal-body">${bodyHtml}</div>
+          ${footerHtml ? `<div class="modal-footer">${footerHtml}</div>` : ''}
+        </div>
+      </div>
+    `;
+    const close = () => { root.innerHTML = ''; };
+    document.getElementById('sp-modal-close').onclick = close;
+    document.getElementById('sp-modal-backdrop').onclick = (e) => {
+      if (e.target.id === 'sp-modal-backdrop') close();
+    };
+    if (onMount) onMount({ close, root });
+    return close;
+  }
+
+  function confirmModal({ title, text, confirmText = 'Удалить', danger = true }) {
+    return new Promise((resolve) => {
+      const close = openModal({
+        title,
+        bodyHtml: `<p style="margin:0;color:var(--text-secondary)">${esc(text)}</p>`,
+        footerHtml: `
+          <button type="button" class="btn btn-secondary" id="cm-cancel">Отмена</button>
+          <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="cm-ok">${esc(confirmText)}</button>
+        `,
+        onMount: () => {
+          document.getElementById('cm-cancel').onclick = () => { close(); resolve(false); };
+          document.getElementById('cm-ok').onclick = () => { close(); resolve(true); };
+        },
+      });
+    });
+  }
+
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#3B5BDB', '#12B886', '#F59F00', '#7950F2', '#20C997'];
+    const particles = Array.from({ length: 46 }, () => ({
+      x: canvas.width * (0.3 + Math.random() * 0.4),
+      y: canvas.height * 0.35,
+      vx: (Math.random() - 0.5) * 11,
+      vy: -Math.random() * 10 - 3,
+      size: 5 + Math.random() * 5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      rot: Math.random() * Math.PI,
+    }));
+
+    let frame = 0;
+    function step() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.alpha -= 0.018;
+        p.rot += 0.12;
+        if (p.alpha <= 0) continue;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+      frame++;
+      if (frame < 75) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function formatDeadline(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const now = new Date();
+    const todayStr = toDateKey(now);
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const targetStr = toDateKey(d);
+    const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    if (targetStr === todayStr) return `Сегодня, ${time}`;
+    if (targetStr === toDateKey(tomorrow)) return `Завтра, ${time}`;
+    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + `, ${time}`;
+  }
+
+  function toDateKey(d) {
+    const dt = d instanceof Date ? d : new Date(d);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function toDatetimeLocalValue(iso) {
+    const d = iso ? new Date(iso) : new Date(Date.now() + 24 * 3600 * 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  const DAY_NAMES_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  const DAY_NAMES_FULL = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+
+  global.spUi = {
+    esc,
+    icon,
+    applyTheme,
+    toast,
+    openModal,
+    confirmModal,
+    launchConfetti,
+    formatDeadline,
+    toDateKey,
+    toDatetimeLocalValue,
+    DAY_NAMES_SHORT,
+    DAY_NAMES_FULL,
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  const { esc, DAY_NAMES_SHORT } = global.spUi;
+
+  function renderCompletedBarChart(items) {
+    if (!items || items.length === 0) {
+      return '<div style="padding:24px;text-align:center;color:var(--muted)">Нет данных за выбранный период</div>';
+    }
+
+    const displayItems = items.slice(-14);
+    const maxVal = Math.max(3, ...displayItems.map((i) => i.count));
+    const width = Math.max(340, displayItems.length * 44);
+    const height = 190;
+    const padBottom = 34;
+    const padTop = 22;
+    const chartH = height - padBottom - padTop;
+
+    const bars = displayItems
+      .map((item, idx) => {
+        const d = new Date(item.date + 'T00:00:00');
+        const dow = d.getDay() === 0 ? 6 : d.getDay() - 1;
+        const label = displayItems.length <= 7
+          ? DAY_NAMES_SHORT[dow]
+          : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const barH = Math.max(item.count > 0 ? 12 : 4, Math.round((item.count / maxVal) * chartH));
+        const colW = width / displayItems.length;
+        const barW = Math.min(30, colW * 0.56);
+        const x = idx * colW + (colW - barW) / 2;
+        const y = padTop + chartH - barH;
+        const isZero = item.count === 0;
+        const fill = isZero ? 'var(--border-strong)' : 'url(#spBarGrad)';
+
+        return `
+          <g>
+            <title>${esc(item.date)}: выполнено ${item.count}</title>
+            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH}" rx="7" fill="${fill}" />
+            ${item.count > 0 ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">${item.count}</text>` : ''}
+            <text x="${(x + barW / 2).toFixed(1)}" y="${height - 10}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--muted)">${esc(label)}</text>
+          </g>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="chart-wrap">
+        <svg viewBox="0 0 ${width} ${height}" width="100%" style="min-width:${Math.min(width, 320)}px;max-height:220px;display:block;">
+          <defs>
+            <linearGradient id="spBarGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3B5BDB"/>
+              <stop offset="100%" stop-color="#748FFC"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="${padTop + chartH}" x2="${width}" y2="${padTop + chartH}" stroke="var(--border)" stroke-width="1" />
+          ${bars}
+        </svg>
+      </div>
+    `;
+  }
+
+  function renderProductivityRing(rate) {
+    const r = 46;
+    const c = 2 * Math.PI * r;
+    const clamped = Math.max(0, Math.min(100, Number(rate) || 0));
+    const offset = c - (clamped / 100) * c;
+
+    return `
+      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+        <svg width="116" height="116" viewBox="0 0 116 116" style="flex-shrink:0;">
+          <circle cx="58" cy="58" r="${r}" fill="none" stroke="var(--border)" stroke-width="11" />
+          <circle cx="58" cy="58" r="${r}" fill="none" stroke="var(--success)" stroke-width="11"
+            stroke-linecap="round"
+            stroke-dasharray="${c.toFixed(1)}"
+            stroke-dashoffset="${offset.toFixed(1)}"
+            transform="rotate(-90 58 58)"
+            style="transition: stroke-dashoffset 0.6s ease;" />
+          <text x="58" y="63" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text)">${clamped}%</text>
+        </svg>
+        <div style="flex:1;min-width:160px;">
+          <div style="font-weight:700;font-size:16px;margin-bottom:4px;">Продуктивность периода</div>
+          <div style="color:var(--muted);font-size:13px;margin-bottom:10px;">
+            ${clamped >= 75 ? 'Отличный темп! Вы уверенно справляетесь с учебным планом.' :
+              clamped >= 40 ? 'Хороший прогресс. Закройте ближайшие дедлайны, чтобы повысить результат.' :
+              'Самое время отметить выполненные задания или распределить нагрузку.'}
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${clamped}%"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSubjectBreakdown(bySubject) {
+    if (!bySubject || bySubject.length === 0) {
+      return '<div style="color:var(--muted);font-size:13.5px;">Добавьте предметы и задания, чтобы видеть разбивку.</div>';
+    }
+    return `
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        ${bySubject
+          .map(
+            (s) => `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13.5px;">
+              <span style="display:flex;align-items:center;gap:8px;font-weight:600;">
+                <span class="task-subject-dot" style="background:${esc(s.color)};width:10px;height:10px;"></span>
+                ${esc(s.title)}
+              </span>
+              <span style="color:var(--muted);font-weight:600;">${s.completed} из ${s.total} (${s.rate}%)</span>
+            </div>
+            <div class="progress-track" style="margin-top:0;height:8px;">
+              <div class="progress-fill" style="width:${s.rate}%;background:${esc(s.color)};"></div>
+            </div>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  global.spCharts = {
+    renderCompletedBarChart,
+    renderProductivityRing,
+    renderSubjectBreakdown,
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  const api = global.spApi;
+  const ui = global.spUi;
+  const charts = global.spCharts;
+  const { esc, icon } = ui;
+
+  const COLOR_PRESETS = [
+    '#3B5BDB', '#12B886', '#7950F2', '#F59F00',
+    '#E03131', '#15AABF', '#E64980', '#40C057',
+  ];
+
+  const PRIORITY_LABELS = {
+    low: 'Низкий',
+    medium: 'Средний',
+    high: 'Высокий',
+  };
+
+  const REPEAT_LABELS = {
+    weekly: 'Каждую неделю',
+    even_week: 'По чётным неделям',
+    odd_week: 'По нечётным неделям',
+  };
+
+  const state = {
+    user: null,
+    settings: { theme: 'system', defaultRemindMin: 60, notifyEnabled: true },
+    route: 'today',
+    subjects: [],
+    categories: [],
+    tasks: [],
+    weekSchedule: null,
+    stats: null,
+    notifications: [],
+    notifOpen: false,
+    loading: false,
+    authMode: 'login',
+    selectedDate: ui.toDateKey(new Date()),
+    scheduleParityFilter: 'actual',
+    taskFilter: { status: 'all', subjectId: 'all', categoryId: 'all', search: '' },
+    statsPeriod: 'week',
+    statsCustomFrom: '',
+    statsCustomTo: '',
+    sse: null,
+    pomodoro: { seconds: 25 * 60, running: false, timer: null },
+  };
+
+  function getAppEl() {
+    return document.getElementById('app');
+  }
+
+  function formatMinutesClock(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function startSse() {
+    if (state.sse) {
+      state.sse.close();
+      state.sse = null;
+    }
+    if (global.spStandalonePollTimer) clearInterval(global.spStandalonePollTimer);
+    global.spStandalonePollTimer = setInterval(async () => {
+      if (!api.getToken()) return;
+      try {
+        const beforeCount = state.notifications.length;
+        const list = await api.getNotifications();
+        if (list.length > beforeCount) {
+          const newest = list[0];
+          state.notifications = list;
+          ui.toast('🔔 ' + newest.title + ' — ' + newest.body, 'info', { duration: 6000 });
+          updateNotificationBadge();
+        }
+      } catch {}
+    }, 15000);
+    return;
+    const token = api.getToken();
+    if (!token || typeof EventSource === 'undefined') return;
+    const es = new EventSource(`/api/notifications/stream?token=${encodeURIComponent(token)}`);
+    es.addEventListener('reminder', (e) => {
+      try {
+        const notif = JSON.parse(e.data);
+        state.notifications.unshift(notif);
+        ui.toast(`🔔 ${notif.title} — ${notif.body}`, 'info', { duration: 6000 });
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(notif.title, { body: notif.body });
+        }
+        updateNotificationBadge();
+      } catch {
+        // ignore
+      }
+    });
+    state.sse = es;
+  }
+
+  function stopSse() {
+    if (state.sse) {
+      state.sse.close();
+      state.sse = null;
+    }
+  }
+
+  function updateNotificationBadge() {
+    const unread = state.notifications.filter((n) => !n.isRead).length;
+    const badge = document.getElementById('sp-notif-badge');
+    if (badge) {
+      badge.textContent = unread > 9 ? '9+' : String(unread);
+      badge.style.display = unread > 0 ? 'grid' : 'none';
+    }
+  }
+
+  async function bootstrap() {
+    ui.applyTheme(api.getCache('settings')?.theme || 'system');
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if ((state.settings?.theme || 'system') === 'system') {
+          ui.applyTheme('system');
+        }
+      });
+    }
+
+    global.addEventListener('sp:unauthorized', () => {
+      stopSse();
+      state.user = null;
+      render();
+    });
+
+    const token = api.getToken();
+    if (!token) {
+      render();
+      return;
+    }
+
+    // Show cached shell quickly while verifying session
+    const cachedUser = api.getCache('user');
+    if (cachedUser) {
+      state.user = cachedUser;
+      state.settings = api.getCache('settings', state.settings);
+      state.subjects = api.getCache('subjects', []);
+      state.categories = api.getCache('categories', []);
+      state.tasks = api.getCache('tasks', []);
+      ui.applyTheme(state.settings.theme);
+      render();
+    }
+
+    try {
+      const me = await api.me();
+      state.user = me.user;
+      state.settings = me.settings;
+      ui.applyTheme(state.settings.theme);
+      await loadAllData();
+      startSse();
+      render();
+    } catch {
+      api.setToken(null);
+      state.user = null;
+      render();
+    }
+  }
+
+  async function loadAllData() {
+    state.loading = true;
+    const [subjects, categories, tasks, weekSchedule, notifications] = await Promise.all([
+      api.getSubjects(),
+      api.getCategories(),
+      api.getTasks(),
+      api.getWeekSchedule(state.selectedDate),
+      api.getNotifications(),
+    ]);
+    state.subjects = subjects;
+    state.categories = categories;
+    state.tasks = tasks;
+    state.weekSchedule = weekSchedule;
+    state.notifications = notifications;
+    state.loading = false;
+
+    api.setCache('user', state.user);
+    api.setCache('settings', state.settings);
+    api.setCache('subjects', subjects);
+    api.setCache('categories', categories);
+    api.setCache('tasks', tasks);
+  }
+
+  async function loadStats() {
+    const now = new Date();
+    let from;
+    let to;
+    if (state.statsPeriod === 'week') {
+      const day = now.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      from = ui.toDateKey(mon);
+      to = ui.toDateKey(sun);
+    } else if (state.statsPeriod === 'month') {
+      from = ui.toDateKey(new Date(now.getFullYear(), now.getMonth(), 1));
+      to = ui.toDateKey(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+    } else {
+      from = state.statsCustomFrom || ui.toDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 13));
+      to = state.statsCustomTo || ui.toDateKey(now);
+    }
+    state.stats = await api.getStats(from, to);
+  }
+
+  function render() {
+    const app = getAppEl();
+    if (!state.user) {
+      app.innerHTML = renderAuthScreen();
+      bindAuthEvents();
+      return;
+    }
+
+    const pageTitleMap = {
+      today: 'Сегодня',
+      schedule: 'Расписание',
+      tasks: 'Задания',
+      subjects: 'Предметы',
+      stats: 'Статистика',
+      settings: 'Настройки',
+    };
+
+    const unreadCount = state.notifications.filter((n) => !n.isRead).length;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+    app.innerHTML = `
+      <div class="app-shell">
+        <header class="top-header">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <a href="#today" class="header-brand" data-nav="today">
+              <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22spGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%233B5BDB%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%235C7CFA%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22spAccent%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2312B886%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2320C997%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2230%22%20fill%3D%22url(%23spGrad)%22%2F%3E%0A%20%20%3Crect%20x%3D%2226%22%20y%3D%2228%22%20width%3D%2276%22%20height%3D%2272%22%20rx%3D%2214%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.96%22%2F%3E%0A%20%20%3Crect%20x%3D%2226%22%20y%3D%2228%22%20width%3D%2276%22%20height%3D%2220%22%20rx%3D%2212%22%20fill%3D%22%23EDF2FF%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%233B5BDB%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2264%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%233B5BDB%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2284%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%233B5BDB%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M40%2066%20L52%2078%20L72%2058%22%20fill%3D%22none%22%20stroke%3D%22url(%23spAccent)%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Crect%20x%3D%2240%22%20y%3D%2286%22%20width%3D%2248%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23BAC8FF%22%2F%3E%0A%3C%2Fsvg%3E" alt="StudyPlanner" />
+              <span>StudyPlanner</span>
+            </a>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="icon-btn" id="btn-quick-theme" title="Переключить тему" aria-label="Переключить тему">
+              ${isDark ? icon('sun') : icon('moon')}
+            </button>
+
+            <div class="notif-wrapper">
+              <button type="button" class="icon-btn" id="btn-notif-toggle" title="Уведомления" aria-label="Уведомления">
+                ${icon('bell')}
+                <span class="notif-badge" id="sp-notif-badge" style="display:${unreadCount > 0 ? 'grid' : 'none'}">${unreadCount > 9 ? '9+' : unreadCount}</span>
+              </button>
+              ${state.notifOpen ? renderNotifDropdown() : ''}
+            </div>
+
+            <button type="button" class="user-pill" data-nav="settings" title="Профиль и настройки">
+              <span class="user-avatar">${esc((state.user.name || 'С')[0].toUpperCase())}</span>
+              <span class="user-name-label">${esc(state.user.name)}</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="app-body">
+          <aside class="sidebar">
+            <nav class="nav-list" aria-label="Основная навигация">
+              ${renderNavItem('today', 'Главная', 'home')}
+              ${renderNavItem('schedule', 'Расписание', 'calendar')}
+              ${renderNavItem('tasks', 'Задания', 'tasks')}
+              ${renderNavItem('subjects', 'Предметы', 'book')}
+              ${renderNavItem('stats', 'Статистика', 'chart')}
+              ${renderNavItem('settings', 'Настройки', 'settings')}
+            </nav>
+
+            <div class="sidebar-focus-card">
+              <div class="focus-timer-title">Фокус-таймер</div>
+              <div class="focus-timer-clock" id="sp-pomo-clock">${formatMinutesClock(state.pomodoro.seconds)}</div>
+              <div class="focus-timer-actions">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1" id="sp-pomo-toggle">
+                  ${state.pomodoro.running ? 'Пауза' : 'Старт'}
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="sp-pomo-reset">Сброс</button>
+              </div>
+            </div>
+          </aside>
+
+          <main class="main-content">
+            <div class="content-container" id="sp-page-content">
+              ${renderCurrentPage(pageTitleMap[state.route])}
+            </div>
+          </main>
+        </div>
+
+        <button type="button" class="fab-btn" id="sp-fab-add" aria-label="Создать">${icon('plus')}</button>
+
+        <nav class="bottom-nav" aria-label="Мобильная навигация">
+          ${renderBottomNavItem('today', 'Главная', 'home')}
+          ${renderBottomNavItem('schedule', 'Расписание', 'calendar')}
+          ${renderBottomNavItem('tasks', 'Задания', 'tasks')}
+          ${renderBottomNavItem('stats', 'Статистика', 'chart')}
+        </nav>
+      </div>
+    `;
+
+    bindShellEvents();
+    bindPageEvents();
+  }
+
+  function renderNavItem(route, label, iconName) {
+    return `
+      <button type="button" class="nav-item ${state.route === route ? 'active' : ''}" data-nav="${route}">
+        ${icon(iconName)}
+        <span>${esc(label)}</span>
+      </button>
+    `;
+  }
+
+  function renderBottomNavItem(route, label, iconName) {
+    return `
+      <button type="button" class="bottom-nav-item ${state.route === route ? 'active' : ''}" data-nav="${route}">
+        <span class="bottom-nav-pill">${icon(iconName)}</span>
+        <span>${esc(label)}</span>
+      </button>
+    `;
+  }
+
+  function renderNotifDropdown() {
+    const items = state.notifications.slice(0, 12);
+    return `
+      <div class="notif-dropdown" id="sp-notif-dropdown">
+        <div class="notif-header">
+          <span>Уведомления</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-notif-read">Прочитать все</button>
+        </div>
+        <div class="notif-list">
+          ${items.length === 0
+            ? '<div style="padding:22px;text-align:center;color:var(--muted);font-size:13px;">Пока нет новых напоминаний</div>'
+            : items.map((n) => `
+              <div class="notif-item ${n.isRead ? '' : 'unread'}">
+                <div style="font-weight:700;margin-bottom:2px;">${esc(n.title)}</div>
+                <div style="color:var(--muted);font-size:12px;">${esc(n.body)}</div>
+              </div>
+            `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==================== AUTH SCREEN ==================== */
+  function renderAuthScreen() {
+    const isReg = state.authMode === 'register';
+    return `
+      <div class="auth-page">
+        <div class="auth-shell">
+          <div class="auth-hero">
+            <div class="auth-brand">
+              <div class="auth-brand-icon">
+                <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22spGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%233B5BDB%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%235C7CFA%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22spAccent%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2312B886%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2320C997%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2230%22%20fill%3D%22url(%23spGrad)%22%2F%3E%0A%20%20%3Crect%20x%3D%2226%22%20y%3D%2228%22%20width%3D%2276%22%20height%3D%2272%22%20rx%3D%2214%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.96%22%2F%3E%0A%20%20%3Crect%20x%3D%2226%22%20y%3D%2228%22%20width%3D%2276%22%20height%3D%2220%22%20rx%3D%2212%22%20fill%3D%22%23EDF2FF%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%233B5BDB%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2264%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%233B5BDB%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2284%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%233B5BDB%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M40%2066%20L52%2078%20L72%2058%22%20fill%3D%22none%22%20stroke%3D%22url(%23spAccent)%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Crect%20x%3D%2240%22%20y%3D%2286%22%20width%3D%2248%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23BAC8FF%22%2F%3E%0A%3C%2Fsvg%3E" alt="StudyPlanner" width="28" height="28" style="border-radius:7px;" />
+              </div>
+              <span>StudyPlanner</span>
+            </div>
+
+            <div class="auth-hero-copy">
+              <h1>Учёба под контролем без стресса и спешки</h1>
+              <p>Единое пространство для расписания пар, учебных дедлайнов, умных напоминаний и личной статистики продуктивности.</p>
+            </div>
+
+            <div class="auth-feature-pills">
+              <span class="auth-feature-pill">Расписание по чётным/нечётным</span>
+              <span class="auth-feature-pill">Умные напоминания</span>
+              <span class="auth-feature-pill">Аналитика прогресса</span>
+              <span class="auth-feature-pill">Тёмная и светлая тема</span>
+            </div>
+          </div>
+
+          <div class="auth-card">
+            <div class="auth-tabs">
+              <button type="button" class="auth-tab ${!isReg ? 'active' : ''}" id="tab-login">Вход</button>
+              <button type="button" class="auth-tab ${isReg ? 'active' : ''}" id="tab-register">Регистрация</button>
+            </div>
+
+            <h2 class="auth-title">${isReg ? 'Создать аккаунт' : 'Добро пожаловать!'}</h2>
+            <p class="auth-subtitle">${isReg ? 'Заполните данные, чтобы начать планировать учёбу' : 'Войдите, чтобы открыть своё расписание и задачи'}</p>
+
+            <form id="auth-form" novalidate>
+              ${isReg ? `
+                <div class="form-group">
+                  <label class="form-label" for="auth-name">Имя</label>
+                  <input class="form-input" id="auth-name" name="name" type="text" placeholder="Например, Алексей" required />
+                  <div class="form-error" data-err="name"></div>
+                </div>
+              ` : ''}
+
+              <div class="form-group">
+                <label class="form-label" for="auth-email">E-mail</label>
+                <input class="form-input" id="auth-email" name="email" type="email" placeholder="student@mail.ru" required />
+                <div class="form-error" data-err="email"></div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="auth-password">Пароль</label>
+                <div class="input-wrap">
+                  <input class="form-input" id="auth-password" name="password" type="password" placeholder="${isReg ? 'Минимум 8 символов' : 'Введите пароль'}" required style="padding-right:44px;" />
+                  <button type="button" class="pass-toggle" id="btn-toggle-pass" aria-label="Показать пароль">${icon('eye')}</button>
+                </div>
+                <div class="form-error" data-err="password"></div>
+              </div>
+
+              <div id="auth-general-err" class="form-error" style="margin-bottom:12px;"></div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="auth-submit">
+                ${isReg ? 'Зарегистрироваться' : 'Войти'}
+              </button>
+            </form>
+
+            ${!isReg ? `
+              <div style="text-align:center;margin-top:12px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-forgot-pass" style="color:var(--muted);">Забыли пароль?</button>
+              </div>
+            ` : ''}
+
+            <div class="auth-divider">или попробуйте сразу</div>
+
+            <button type="button" class="btn btn-secondary btn-block" id="btn-demo-login">
+              Демо-вход с готовым расписанием
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindAuthEvents() {
+    document.getElementById('tab-login').onclick = () => { state.authMode = 'login'; render(); };
+    document.getElementById('tab-register').onclick = () => { state.authMode = 'register'; render(); };
+
+    const passInput = document.getElementById('auth-password');
+    document.getElementById('btn-toggle-pass').onclick = () => {
+      passInput.type = passInput.type === 'password' ? 'text' : 'password';
+    };
+
+    const forgotBtn = document.getElementById('btn-forgot-pass');
+    if (forgotBtn) {
+      forgotBtn.onclick = () => {
+        ui.openModal({
+          title: 'Восстановление доступа',
+          bodyHtml: `
+            <p style="margin-top:0;color:var(--text-secondary);">Для локальной версии StudyPlanner вы можете:</p>
+            <ul style="padding-left:18px;color:var(--text-secondary);line-height:1.7;">
+              <li>Воспользоваться кнопкой <b>«Демо-вход»</b> для мгновенного доступа к готовому профилю;</li>
+              <li>Зарегистрировать новый аккаунт на другой e-mail;</li>
+              <li>Сменить пароль внутри приложения в разделе <b>Настройки</b>.</li>
+            </ul>
+          `,
+          footerHtml: '<button type="button" class="btn btn-primary" id="fp-ok">Понятно</button>',
+          onMount: ({ close }) => {
+            document.getElementById('fp-ok').onclick = close;
+          },
+        });
+      };
+    }
+
+    document.getElementById('btn-demo-login').onclick = async () => {
+      try {
+        const res = await api.loginDemo();
+        api.setToken(res.token);
+        state.user = res.user;
+        state.settings = res.settings;
+        ui.applyTheme(state.settings.theme);
+        await loadAllData();
+        startSse();
+        render();
+        ui.toast('Добро пожаловать в демо-профиль!', 'success');
+      } catch (err) {
+        ui.toast(err.message, 'error');
+      }
+    };
+
+    document.getElementById('auth-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      form.querySelectorAll('.form-error').forEach((el) => (el.textContent = ''));
+      form.querySelectorAll('.form-input').forEach((el) => el.classList.remove('is-error'));
+
+      const payload = {
+        email: form.email.value,
+        password: form.password.value,
+      };
+      if (state.authMode === 'register') {
+        payload.name = form.name.value;
+      }
+
+      const submitBtn = document.getElementById('auth-submit');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Подождите...';
+
+      try {
+        const res = state.authMode === 'register' ? await api.register(payload) : await api.login(payload);
+        api.setToken(res.token);
+        state.user = res.user;
+        state.settings = res.settings;
+        ui.applyTheme(state.settings.theme);
+        await loadAllData();
+        startSse();
+        render();
+        ui.toast(state.authMode === 'register' ? 'Аккаунт успешно создан!' : 'С возвращением!', 'success');
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = state.authMode === 'register' ? 'Зарегистрироваться' : 'Войти';
+        if (err.field) {
+          const errEl = form.querySelector(`[data-err="${err.field}"]`);
+          const inpEl = form.querySelector(`[name="${err.field}"]`);
+          if (errEl) errEl.textContent = err.message;
+          if (inpEl) inpEl.classList.add('is-error');
+        } else {
+          document.getElementById('auth-general-err').textContent = err.message;
+        }
+      }
+    };
+  }
+
+  /* ==================== PAGE ROUTER ==================== */
+  function renderCurrentPage() {
+    switch (state.route) {
+      case 'today': return renderTodayPage();
+      case 'schedule': return renderSchedulePage();
+      case 'tasks': return renderTasksPage();
+      case 'subjects': return renderSubjectsPage();
+      case 'stats': return renderStatsPage();
+      case 'settings': return renderSettingsPage();
+      default: return renderTodayPage();
+    }
+  }
+
+  /* ==================== 1. TODAY PAGE ==================== */
+  function renderTodayPage() {
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
+    const todayKey = ui.toDateKey(now);
+    const formattedDate = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    const todayDayObj = state.weekSchedule?.days?.find((d) => d.date === todayKey);
+    const parityLabel = (state.weekSchedule?.weekParity || todayDayObj?.weekParity) === 'even_week'
+      ? 'Чётная неделя'
+      : 'Нечётная неделя';
+
+    // Weekly tasks progress
+    const weekDaysSet = new Set((state.weekSchedule?.days || []).map((d) => d.date));
+    const weekTasks = state.tasks.filter((t) => weekDaysSet.has(ui.toDateKey(t.deadline)));
+    const weekDone = weekTasks.filter((t) => t.status === 'done').length;
+    const weekTotal = weekTasks.length;
+    const weekPct = weekTotal > 0 ? Math.round((weekDone / weekTotal) * 100) : 0;
+
+    const todayClasses = todayDayObj?.classes || [];
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    const activeTasks = state.tasks
+      .filter((t) => t.status !== 'done')
+      .sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+    const todayOrUrgentTasks = activeTasks.slice(0, 6);
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">${esc(greeting)}, ${esc(state.user.name.split(' ')[0])}!</h1>
+          <p class="page-subtitle" style="text-transform:capitalize;">${esc(formattedDate)} · <span style="color:var(--primary);font-weight:600;">${parityLabel}</span></p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-secondary" id="btn-today-add-class">${icon('calendar')} + Занятие</button>
+          <button type="button" class="btn btn-primary" id="btn-today-add-task">${icon('plus')} Новое задание</button>
+        </div>
+      </div>
+
+      <div class="hero-progress-card">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--muted);">Выполнено за текущую неделю</div>
+          <div style="display:flex;align-items:baseline;gap:12px;margin-top:4px;">
+            <span class="hero-stat-value">${weekDone} из ${weekTotal}</span>
+            <span class="badge badge-low">${weekPct}% выполнено</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${weekPct}%"></div>
+          </div>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-mini">
+            <div class="kpi-mini-num" style="color:var(--primary);">${todayClasses.length}</div>
+            <div class="kpi-mini-label">Пар сегодня</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-num" style="color:var(--warning);">${activeTasks.length}</div>
+            <div class="kpi-mini-label">Активных</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-num" style="color:var(--danger);">${activeTasks.filter((t) => t.status === 'overdue').length}</div>
+            <div class="kpi-mini-label">Просрочено</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-title">
+            <span>Ближайшие занятия</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-nav="schedule">Все расписание →</button>
+          </div>
+          ${todayClasses.length === 0
+            ? `<div class="empty-state" style="padding:24px;">
+                <div class="empty-title">Сегодня занятий нет</div>
+                <div class="empty-text">Можно спокойно заняться домашними заданиями или отдохнуть.</div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-empty-add-class">Добавить занятие</button>
+              </div>`
+            : `<div style="display:flex;flex-direction:column;gap:10px;">
+                ${todayClasses.map((c) => {
+                  const [sh, sm] = c.startTime.split(':').map(Number);
+                  const [eh, em] = c.endTime.split(':').map(Number);
+                  const isLive = nowMin >= sh * 60 + sm && nowMin <= eh * 60 + em;
+                  return `
+                    <div class="schedule-item-card ${isLive ? 'is-live' : ''}">
+                      <div class="sched-time-col">
+                        <div class="sched-time-start">${esc(c.startTime)}</div>
+                        <div class="sched-time-end">${esc(c.endTime)}</div>
+                      </div>
+                      <div class="sched-info-col" style="--subject-color:${esc(c.subject?.color || '#3B5BDB')}">
+                        <div class="sched-subject-name">
+                          ${esc(c.subject?.title || 'Предмет')}
+                          ${isLive ? '<span class="badge badge-low" style="margin-left:6px;">Сейчас</span>' : ''}
+                        </div>
+                        <div class="sched-sub">${esc(c.room || 'Без аудитории')}${c.subject?.teacher ? ' · ' + esc(c.subject.teacher) : ''}</div>
+                      </div>
+                      <span class="badge badge-category">${c.durationMin} мин</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>`
+          }
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>Ближайшие задания</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-nav="tasks">Все задания →</button>
+          </div>
+          ${todayOrUrgentTasks.length === 0
+            ? `<div class="empty-state" style="padding:24px;">
+                <div class="empty-title">Все задания выполнены!</div>
+                <div class="empty-text">Нажмите «+ Новое задание», чтобы запланировать следующее.</div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-empty-add-task">Создать задание</button>
+              </div>`
+            : `<div class="task-list">${todayOrUrgentTasks.map(renderTaskCard).join('')}</div>`
+          }
+        </section>
+      </div>
+    `;
+  }
+
+  /* ==================== 2. SCHEDULE PAGE ==================== */
+  function renderSchedulePage() {
+    const days = state.weekSchedule?.days || [];
+    const todayKey = ui.toDateKey(new Date());
+    const selectedDay = days.find((d) => d.date === state.selectedDate) || days[0];
+    const parityText = state.weekSchedule?.weekParity === 'even_week' ? 'Чётная неделя' : 'Нечётная неделя';
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Расписание</h1>
+          <p class="page-subtitle">${esc(state.weekSchedule?.weekStart || '')} — ${esc(state.weekSchedule?.weekEnd || '')} · <b>${parityText}</b></p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-week-prev">← Пред.</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-week-today">Сегодня</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-week-next">След. →</button>
+          <button type="button" class="btn btn-primary" id="btn-sched-add">${icon('plus')} Занятие</button>
+        </div>
+      </div>
+
+      <!-- Mobile / Day View -->
+      <div class="sched-mobile-wrap">
+        <div class="day-strip">
+          ${days.map((d, idx) => {
+            const dt = new Date(d.date + 'T00:00:00');
+            const active = selectedDay && d.date === selectedDay.date;
+            return `
+              <button type="button" class="day-pill ${d.date === todayKey ? 'is-today' : ''} ${active ? 'active' : ''}" data-pick-day="${d.date}">
+                <span class="day-pill-name">${ui.DAY_NAMES_SHORT[idx]}</span>
+                <span class="day-pill-num">${dt.getDate()}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${selectedDay ? `
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-title">
+              <span>${ui.DAY_NAMES_FULL[(selectedDay.dayOfWeek || 1) - 1]} (${selectedDay.date})</span>
+              <span class="badge badge-category">${selectedDay.classes.length} зан.</span>
+            </div>
+            ${selectedDay.classes.length === 0
+              ? '<div style="color:var(--muted);font-size:13.5px;padding:10px 0;">На этот день занятий не запланировано.</div>'
+              : `<div style="display:flex;flex-direction:column;gap:10px;">
+                  ${selectedDay.classes.map((c) => `
+                    <div class="schedule-item-card">
+                      <div class="sched-time-col">
+                        <div class="sched-time-start">${esc(c.startTime)}</div>
+                        <div class="sched-time-end">${esc(c.endTime)}</div>
+                      </div>
+                      <div class="sched-info-col" style="--subject-color:${esc(c.subject?.color || '#3B5BDB')}">
+                        <div class="sched-subject-name">${esc(c.subject?.title || 'Предмет')}</div>
+                        <div class="sched-sub">${esc(c.room || 'Аудитория не указана')} · ${esc(REPEAT_LABELS[c.repeatType] || '')}</div>
+                      </div>
+                      <div class="task-actions">
+                        <button type="button" class="task-mini-btn" data-edit-sched="${c.id}" title="Редактировать">${icon('edit')}</button>
+                        <button type="button" class="task-mini-btn delete" data-del-sched="${c.id}" title="Удалить">${icon('trash')}</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+            ${selectedDay.tasks?.length ? `
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;">Дедлайны в этот день:</div>
+                <div class="task-list">${selectedDay.tasks.map(renderTaskCard).join('')}</div>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Desktop Weekly Grid -->
+      <div class="card sched-desktop-wrap">
+        <div class="card-title">
+          <span>Сетка на неделю</span>
+          <span style="font-size:12.5px;color:var(--muted);font-weight:500;">Нажмите на занятие, чтобы изменить или удалить</span>
+        </div>
+        <div class="week-grid">
+          ${days.map((d, idx) => {
+            const dt = new Date(d.date + 'T00:00:00');
+            return `
+              <div class="week-col">
+                <div class="week-col-header ${d.date === todayKey ? 'is-today' : ''}">
+                  <span>${ui.DAY_NAMES_SHORT[idx]} ${dt.getDate()}</span>
+                  <span style="font-size:11px;opacity:0.8;">${d.classes.length}</span>
+                </div>
+                <div class="week-col-body">
+                  ${d.classes.length === 0
+                    ? '<div style="font-size:12px;color:var(--muted);text-align:center;margin-top:20px;">Выходной</div>'
+                    : d.classes.map((c) => `
+                        <div class="week-class-block" style="--subject-color:${esc(c.subject?.color || '#3B5BDB')}" data-edit-sched="${c.id}">
+                          <div class="week-class-time">${esc(c.startTime)}–${esc(c.endTime)}</div>
+                          <div class="week-class-title">${esc(c.subject?.title || 'Предмет')}</div>
+                          <div class="week-class-room">${esc(c.room || '—')}</div>
+                        </div>
+                      `).join('')
+                  }
+                  ${d.tasks?.map((t) => `
+                    <div style="margin-top:4px;padding:6px 8px;border-radius:8px;background:var(--bg-subtle);border-left:3px solid ${esc(t.subject?.color || '#E03131')};font-size:11.5px;cursor:pointer;" data-edit-task="${t.id}">
+                      <b>Дедлайн:</b> ${esc(t.title)}
+                    </div>
+                  `).join('') || ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==================== 3. TASKS PAGE ==================== */
+  function getFilteredTasks() {
+    const { status, subjectId, categoryId, search } = state.taskFilter;
+    return state.tasks.filter((t) => {
+      if (status === 'active' && t.status === 'done') return false;
+      if (status === 'done' && t.status !== 'done') return false;
+      if (status === 'overdue' && t.status !== 'overdue') return false;
+      if (subjectId !== 'all' && t.subjectId !== subjectId) return false;
+      if (categoryId !== 'all' && t.categoryId !== categoryId) return false;
+      if (search) {
+        const q = search.toLowerCase();
+        const hit = t.title.toLowerCase().includes(q) || (t.description && t.description.toLowerCase().includes(q));
+        if (!hit) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderTaskCard(t) {
+    const isDone = t.status === 'done';
+    const isOverdue = t.status === 'overdue';
+    const prioClass = t.priority === 'high' ? 'badge-high' : t.priority === 'low' ? 'badge-low' : 'badge-medium';
+    const prioText = PRIORITY_LABELS[t.priority] || 'Средний';
+    const remCount = (t.reminders || []).filter((r) => !r.isSent).length;
+
+    return `
+      <div class="task-card ${isDone ? 'is-done' : ''}" style="--subject-color:${esc(t.subject?.color || '#3B5BDB')}">
+        <div class="task-color-bar"></div>
+        <button type="button" class="task-check ${isDone ? 'checked' : ''}" data-toggle-task="${t.id}" aria-label="Отметить выполнение">
+          ${isDone ? icon('check') : ''}
+        </button>
+        <div class="task-body" data-edit-task="${t.id}">
+          <div class="task-top">
+            <h4 class="task-title">${esc(t.title)}</h4>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              ${isOverdue ? '<span class="badge badge-overdue">Просрочено</span>' : ''}
+              <span class="badge ${prioClass}">${prioText}</span>
+            </div>
+          </div>
+          <div class="task-meta">
+            <span>${icon('clock')} ${esc(ui.formatDeadline(t.deadline))}</span>
+            <span>·</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;">
+              <span class="task-subject-dot" style="background:${esc(t.subject?.color || '#3B5BDB')}"></span>
+              ${esc(t.subject?.title || 'Предмет')}
+            </span>
+            ${t.category ? `<span class="badge badge-category">${esc(t.category.name)}</span>` : ''}
+            ${remCount > 0 ? `<span title="Активных напоминаний: ${remCount}">🔔 ${remCount}</span>` : ''}
+          </div>
+        </div>
+        <div class="task-actions">
+          <button type="button" class="task-mini-btn" data-edit-task="${t.id}" title="Редактировать">${icon('edit')}</button>
+          <button type="button" class="task-mini-btn delete" data-del-task="${t.id}" title="Удалить">${icon('trash')}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTasksPage() {
+    const filtered = getFilteredTasks();
+    const { status, subjectId, categoryId, search } = state.taskFilter;
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Учебные задания</h1>
+          <p class="page-subtitle">Всего: ${state.tasks.length} · Активных: ${state.tasks.filter((t) => t.status !== 'done').length}</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-primary" id="btn-tasks-add">${icon('plus')} Новое задание</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="chips-row">
+          <button type="button" class="chip ${status === 'all' ? 'active' : ''}" data-status-chip="all">Все</button>
+          <button type="button" class="chip ${status === 'active' ? 'active' : ''}" data-status-chip="active">Активные</button>
+          <button type="button" class="chip ${status === 'done' ? 'active' : ''}" data-status-chip="done">Готово</button>
+          <button type="button" class="chip ${status === 'overdue' ? 'active' : ''}" data-status-chip="overdue">Просрочено</button>
+        </div>
+      </div>
+
+      <div class="form-row form-row-2" style="margin-bottom:18px;">
+        <input type="search" class="form-input" id="task-search-input" placeholder="Поиск по названию или описанию..." value="${esc(search)}" />
+        <div class="form-row form-row-2" style="gap:10px;">
+          <select class="form-select" id="task-subject-filter">
+            <option value="all">Все предметы</option>
+            ${state.subjects.map((s) => `<option value="${esc(s.id)}" ${subjectId === s.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}
+          </select>
+          <select class="form-select" id="task-category-filter">
+            <option value="all">Все категории</option>
+            ${state.categories.map((c) => `<option value="${esc(c.id)}" ${categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      ${filtered.length === 0
+        ? `<div class="empty-state">
+            <div class="empty-icon">${icon('tasks')}</div>
+            <div class="empty-title">Заданий по выбранным фильтрам нет</div>
+            <div class="empty-text">Заданий пока нет. Нажмите «+ Новое задание», чтобы добавить первое!</div>
+            <button type="button" class="btn btn-primary" id="btn-tasks-empty-add">Добавить задание</button>
+          </div>`
+        : `<div class="task-list task-grid">${filtered.map(renderTaskCard).join('')}</div>`
+      }
+    `;
+  }
+
+  /* ==================== 4. SUBJECTS & CATEGORIES PAGE ==================== */
+  function renderSubjectsPage() {
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Предметы и категории</h1>
+          <p class="page-subtitle">Цветовая маркировка помогает ориентироваться в расписании и задачах</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cat-add">${icon('plus')} Категория</button>
+          <button type="button" class="btn btn-primary" id="btn-subj-add">${icon('plus')} Предмет</button>
+        </div>
+      </div>
+
+      <h3 style="margin:0 0 12px;font-size:16px;">Учебные предметы (${state.subjects.length})</h3>
+      ${state.subjects.length === 0
+        ? `<div class="empty-state" style="margin-bottom:24px;">
+            <div class="empty-icon">${icon('book')}</div>
+            <div class="empty-title">Предметов пока нет</div>
+            <div class="empty-text">Добавьте дисциплины, чтобы создавать расписание и задания.</div>
+            <button type="button" class="btn btn-primary" id="btn-subj-empty-add">Добавить предмет</button>
+          </div>`
+        : `<div class="grid-3" style="margin-bottom:28px;">
+            ${state.subjects.map((s) => {
+              const activeCnt = state.tasks.filter((t) => t.subjectId === s.id && t.status !== 'done').length;
+              return `
+                <div class="subject-card" style="--subject-color:${esc(s.color)}">
+                  <div class="subject-card-top"></div>
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:4px;">
+                    <div>
+                      <div style="font-weight:700;font-size:16px;">${esc(s.title)}</div>
+                      <div style="color:var(--muted);font-size:13px;margin-top:2px;">${esc(s.teacher || 'Преподаватель не указан')}</div>
+                    </div>
+                    <div class="task-actions">
+                      <button type="button" class="task-mini-btn" data-edit-subj="${s.id}" title="Изменить">${icon('edit')}</button>
+                      <button type="button" class="task-mini-btn delete" data-del-subj="${s.id}" title="Удалить">${icon('trash')}</button>
+                    </div>
+                  </div>
+                  <div style="margin-top:14px;display:flex;gap:8px;">
+                    <span class="badge badge-category">Активных заданий: ${activeCnt}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>`
+      }
+
+      <h3 style="margin:0 0 12px;font-size:16px;">Категории заданий (${state.categories.length})</h3>
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          ${state.categories.map((c) => `
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--bg-subtle);border:1px solid var(--border);">
+              <span class="task-subject-dot" style="background:${esc(c.color)};width:10px;height:10px;"></span>
+              <span style="font-weight:600;font-size:13.5px;">${esc(c.name)}</span>
+              <button type="button" class="task-mini-btn" style="width:24px;height:24px;" data-edit-cat="${c.id}" title="Изменить">${icon('edit')}</button>
+              <button type="button" class="task-mini-btn delete" style="width:24px;height:24px;" data-del-cat="${c.id}" title="Удалить">${icon('close')}</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==================== 5. STATISTICS PAGE ==================== */
+  function renderStatsPage() {
+    const st = state.stats || {
+      periodFrom: '',
+      periodTo: '',
+      totalTasks: 0,
+      completedTasks: 0,
+      overdueTasks: 0,
+      inProgressTasks: 0,
+      completionRate: 0,
+      completedByDay: [],
+      bySubject: [],
+    };
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Статистика</h1>
+          <p class="page-subtitle">Период: ${esc(st.periodFrom)} — ${esc(st.periodTo)}</p>
+        </div>
+        <div class="chips-row">
+          <button type="button" class="chip ${state.statsPeriod === 'week' ? 'active' : ''}" data-stats-period="week">Неделя</button>
+          <button type="button" class="chip ${state.statsPeriod === 'month' ? 'active' : ''}" data-stats-period="month">Месяц</button>
+          <button type="button" class="chip ${state.statsPeriod === 'custom' ? 'active' : ''}" data-stats-period="custom">Свой период</button>
+        </div>
+      </div>
+
+      ${state.statsPeriod === 'custom' ? `
+        <div class="card" style="margin-bottom:16px;">
+          <div class="form-row form-row-2" style="align-items:end;">
+            <div>
+              <label class="form-label">С даты</label>
+              <input type="date" class="form-input" id="stats-from" value="${esc(state.statsCustomFrom || st.periodFrom)}" />
+            </div>
+            <div style="display:flex;gap:10px;align-items:end;">
+              <div style="flex:1;">
+                <label class="form-label">По дату</label>
+                <input type="date" class="form-input" id="stats-to" value="${esc(state.statsCustomTo || st.periodTo)}" />
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-stats-apply">Показать</button>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="stats-kpi-grid">
+        <div class="stat-box">
+          <div class="stat-box-num" style="color:var(--primary);">${st.totalTasks}</div>
+          <div class="stat-box-label">Всего заданий</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-num" style="color:var(--success);">${st.completedTasks}</div>
+          <div class="stat-box-label">Выполнено</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-num" style="color:var(--warning);">${st.inProgressTasks}</div>
+          <div class="stat-box-label">В работе</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-num" style="color:var(--danger);">${st.overdueTasks}</div>
+          <div class="stat-box-label">Просрочено</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-title"><span>Выполнено по дням</span></div>
+          ${charts.renderCompletedBarChart(st.completedByDay)}
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Общая продуктивность</span></div>
+          ${charts.renderProductivityRing(st.completionRate)}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Прогресс по предметам</span></div>
+        ${charts.renderSubjectBreakdown(st.bySubject)}
+      </div>
+    `;
+  }
+
+  /* ==================== 6. SETTINGS PAGE ==================== */
+  function renderSettingsPage() {
+    const s = state.settings;
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Настройки</h1>
+          <p class="page-subtitle">Персональный профиль, оформление и уведомления</p>
+        </div>
+        <button type="button" class="btn btn-danger-soft" id="btn-logout">Выйти из аккаунта</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Профиль пользователя</span></div>
+          <form id="form-profile">
+            <div class="form-group">
+              <label class="form-label">E-mail</label>
+              <input class="form-input" type="email" value="${esc(state.user.email)}" disabled style="opacity:0.75;" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Отображаемое имя</label>
+              <input class="form-input" name="name" type="text" value="${esc(state.user.name)}" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Сохранить профиль</button>
+          </form>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;" />
+
+          <div class="card-title"><span>Смена пароля</span></div>
+          <form id="form-password">
+            <div class="form-group">
+              <label class="form-label">Текущий пароль</label>
+              <input class="form-input" name="oldPassword" type="password" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Новый пароль (мин. 8 символов)</label>
+              <input class="form-input" name="newPassword" type="password" minlength="8" required />
+            </div>
+            <button type="submit" class="btn btn-secondary">Обновить пароль</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Оформление и напоминания</span></div>
+          <form id="form-settings">
+            <div class="form-group">
+              <label class="form-label">Тема оформления</label>
+              <div class="segmented" id="theme-segmented">
+                <button type="button" class="seg-btn ${s.theme === 'light' ? 'active-primary' : ''}" data-theme-pick="light">Светлая</button>
+                <button type="button" class="seg-btn ${s.theme === 'dark' ? 'active-primary' : ''}" data-theme-pick="dark">Тёмная</button>
+                <button type="button" class="seg-btn ${s.theme === 'system' ? 'active-primary' : ''}" data-theme-pick="system">Система</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Напоминать по умолчанию до срока</label>
+              <select class="form-select" name="defaultRemindMin">
+                ${[
+                  [15, 'За 15 минут'],
+                  [30, 'За 30 минут'],
+                  [60, 'За 1 час'],
+                  [180, 'За 3 часа'],
+                  [1440, 'За 1 день'],
+                ].map(([val, label]) => `<option value="${val}" ${Number(s.defaultRemindMin) === val ? 'selected' : ''}>${label}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg-subtle);">
+              <div>
+                <div style="font-weight:600;font-size:14px;">Уведомления включены</div>
+                <div style="font-size:12px;color:var(--muted);">Показывать напоминания о дедлайнах</div>
+              </div>
+              <input type="checkbox" name="notifyEnabled" ${s.notifyEnabled ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary);" />
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+              <button type="button" class="btn btn-secondary" id="btn-enable-browser-push">Разрешить push в браузере</button>
+            </div>
+          </form>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;" />
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:700;font-size:14px;">Предметы и категории</div>
+              <div style="font-size:12.5px;color:var(--muted);">Управление дисциплинами и тегами</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-nav="subjects">Открыть →</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==================== MODALS ==================== */
+  function openTaskModal(existing = null) {
+    if (state.subjects.length === 0) {
+      ui.toast('Сначала добавьте хотя бы один предмет', 'error');
+      state.route = 'subjects';
+      render();
+      return;
+    }
+
+    let selectedPriority = existing ? existing.priority : 'medium';
+    const isEdit = Boolean(existing);
+
+    const close = ui.openModal({
+      title: isEdit ? 'Редактирование задания' : 'Новое задание',
+      bodyHtml: `
+        <form id="modal-task-form">
+          <div class="form-group">
+            <label class="form-label">Название задания</label>
+            <input class="form-input" name="title" value="${esc(existing?.title || '')}" placeholder="Например, Лабораторная №4" required />
+            <div class="form-error" data-err="title"></div>
+          </div>
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">Предмет</label>
+              <select class="form-select" name="subjectId" required>
+                ${state.subjects.map((s) => `<option value="${esc(s.id)}" ${existing?.subjectId === s.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Категория</label>
+              <select class="form-select" name="categoryId">
+                <option value="">Без категории</option>
+                ${state.categories.map((c) => `<option value="${esc(c.id)}" ${existing?.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Срок выполнения</label>
+            <input class="form-input" name="deadline" type="datetime-local" value="${ui.toDatetimeLocalValue(existing?.deadline)}" required />
+            <div class="form-error" data-err="deadline"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Приоритет</label>
+            <div class="segmented" id="task-prio-seg">
+              <button type="button" class="seg-btn ${selectedPriority === 'low' ? 'active-low' : ''}" data-prio="low">Низкий</button>
+              <button type="button" class="seg-btn ${selectedPriority === 'medium' ? 'active-medium' : ''}" data-prio="medium">Средний</button>
+              <button type="button" class="seg-btn ${selectedPriority === 'high' ? 'active-high' : ''}" data-prio="high">Высокий</button>
+            </div>
+          </div>
+
+          ${!isEdit ? `
+            <div class="form-group">
+              <label class="form-label">Напоминание</label>
+              <select class="form-select" name="remindPreset">
+                <option value="default">По умолчанию (за ${state.settings.defaultRemindMin || 60} мин)</option>
+                <option value="15">За 15 минут</option>
+                <option value="60">За 1 час</option>
+                <option value="180">За 3 часа</option>
+                <option value="1440">За 1 день</option>
+                <option value="none">Без напоминания</option>
+              </select>
+            </div>
+          ` : `
+            <div class="form-group">
+              <label class="form-label">Напоминания задания</label>
+              <div id="edit-task-reminders" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
+                ${(existing.reminders || []).map((r) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--bg-subtle);border-radius:8px;font-size:12.5px;">
+                    <span>🔔 ${esc(ui.formatDeadline(r.remindAt))} (${r.channel === 'email' ? 'E-mail' : 'Push'})${r.isSent ? ' · отправлено' : ''}</span>
+                    <button type="button" class="task-mini-btn delete" data-del-rem="${r.id}">${icon('close')}</button>
+                  </div>
+                `).join('') || '<span style="font-size:12.5px;color:var(--muted);">Напоминаний нет</span>'}
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-rem-now">+ Добавить напоминание по умолчанию</button>
+            </div>
+          `}
+
+          <div class="form-group">
+            <label class="form-label">Описание</label>
+            <textarea class="form-textarea" name="description" placeholder="Подробности, ссылки, страницы учебника...">${esc(existing?.description || '')}</textarea>
+          </div>
+          <div id="modal-task-err" class="form-error"></div>
+        </form>
+      `,
+      footerHtml: `
+        <button type="button" class="btn btn-secondary" id="mt-cancel">Отмена</button>
+        <button type="submit" form="modal-task-form" class="btn btn-primary" id="mt-save">Сохранить</button>
+      `,
+      onMount: () => {
+        document.getElementById('mt-cancel').onclick = close;
+        document.querySelectorAll('#task-prio-seg [data-prio]').forEach((btn) => {
+          btn.onclick = () => {
+            selectedPriority = btn.dataset.prio;
+            document.querySelectorAll('#task-prio-seg [data-prio]').forEach((b) => {
+              b.className = 'seg-btn';
+            });
+            btn.classList.add(`active-${selectedPriority}`);
+          };
+        });
+
+        if (isEdit) {
+          document.querySelectorAll('[data-del-rem]').forEach((btn) => {
+            btn.onclick = async () => {
+              try {
+                await api.deleteReminder(btn.dataset.delRem);
+                btn.parentElement.remove();
+                await loadAllData();
+                ui.toast('Напоминание удалено', 'info');
+              } catch (err) {
+                ui.toast(err.message, 'error');
+              }
+            };
+          });
+          const addRemBtn = document.getElementById('btn-add-rem-now');
+          if (addRemBtn) {
+            addRemBtn.onclick = async () => {
+              try {
+                await api.addReminder(existing.id, {});
+                await loadAllData();
+                close();
+                openTaskModal(state.tasks.find((t) => t.id === existing.id));
+                ui.toast('Напоминание добавлено', 'success');
+              } catch (err) {
+                ui.toast(err.message, 'error');
+              }
+            };
+          }
+        }
+
+        document.getElementById('modal-task-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const f = e.target;
+          const deadlineIso = new Date(f.deadline.value).toISOString();
+          const body = {
+            title: f.title.value,
+            subjectId: f.subjectId.value,
+            categoryId: f.categoryId.value || null,
+            deadline: deadlineIso,
+            priority: selectedPriority,
+            description: f.description.value,
+          };
+
+          if (!isEdit && f.remindPreset) {
+            const preset = f.remindPreset.value;
+            if (preset === 'none') {
+              body.createDefaultReminder = false;
+              body.remindAt = null;
+            } else if (preset !== 'default') {
+              const mins = Number(preset);
+              body.remindAt = new Date(new Date(deadlineIso).getTime() - mins * 60000).toISOString();
+            }
+          }
+
+          try {
+            if (isEdit) await api.updateTask(existing.id, body);
+            else await api.createTask(body);
+            await loadAllData();
+            close();
+            render();
+            ui.toast(isEdit ? 'Задание обновлено' : 'Задание создано!', 'success');
+          } catch (err) {
+            const errBox = document.getElementById('modal-task-err');
+            if (errBox) errBox.textContent = err.message;
+          }
+        };
+      },
+    });
+  }
+
+  function openScheduleModal(existing = null) {
+    if (state.subjects.length === 0) {
+      ui.toast('Сначала добавьте хотя бы один предмет', 'error');
+      state.route = 'subjects';
+      render();
+      return;
+    }
+
+    const isEdit = Boolean(existing);
+    const defaultDow = existing?.dayOfWeek || (() => {
+      const d = new Date(state.selectedDate + 'T00:00:00').getDay();
+      return d === 0 ? 7 : d;
+    })();
+
+    const close = ui.openModal({
+      title: isEdit ? 'Редактировать занятие' : 'Добавить занятие',
+      bodyHtml: `
+        <form id="modal-sched-form">
+          <div class="form-group">
+            <label class="form-label">Предмет</label>
+            <select class="form-select" name="subjectId" required>
+              ${state.subjects.map((s) => `<option value="${esc(s.id)}" ${existing?.subjectId === s.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">День недели</label>
+              <select class="form-select" name="dayOfWeek">
+                ${ui.DAY_NAMES_FULL.map((name, idx) => `<option value="${idx + 1}" ${defaultDow === idx + 1 ? 'selected' : ''}>${name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Повторение</label>
+              <select class="form-select" name="repeatType">
+                <option value="weekly" ${existing?.repeatType === 'weekly' ? 'selected' : ''}>Каждую неделю</option>
+                <option value="even_week" ${existing?.repeatType === 'even_week' ? 'selected' : ''}>По чётным неделям</option>
+                <option value="odd_week" ${existing?.repeatType === 'odd_week' ? 'selected' : ''}>По нечётным неделям</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">Начало</label>
+              <input class="form-input" name="startTime" type="time" value="${esc(existing?.startTime || '09:00')}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Окончание</label>
+              <input class="form-input" name="endTime" type="time" value="${esc(existing?.endTime || '10:30')}" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Аудитория / место</label>
+            <input class="form-input" name="room" value="${esc(existing?.room || '')}" placeholder="Например, ауд. 214 или Онлайн" />
+          </div>
+          <div id="modal-sched-err" class="form-error"></div>
+        </form>
+      `,
+      footerHtml: `
+        ${isEdit ? '<button type="button" class="btn btn-danger-soft" id="ms-delete" style="margin-right:auto;">Удалить</button>' : ''}
+        <button type="button" class="btn btn-secondary" id="ms-cancel">Отмена</button>
+        <button type="submit" form="modal-sched-form" class="btn btn-primary">Сохранить</button>
+      `,
+      onMount: () => {
+        document.getElementById('ms-cancel').onclick = close;
+        if (isEdit) {
+          document.getElementById('ms-delete').onclick = async () => {
+            const ok = await ui.confirmModal({
+              title: 'Удалить занятие?',
+              text: 'Занятие будет удалено из расписания.',
+            });
+            if (!ok) return;
+            await api.deleteScheduleItem(existing.id);
+            await loadAllData();
+            close();
+            render();
+            ui.toast('Занятие удалено', 'info');
+          };
+        }
+
+        document.getElementById('modal-sched-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const f = e.target;
+          const body = {
+            subjectId: f.subjectId.value,
+            dayOfWeek: Number(f.dayOfWeek.value),
+            repeatType: f.repeatType.value,
+            startTime: f.startTime.value,
+            endTime: f.endTime.value,
+            room: f.room.value,
+          };
+          try {
+            if (isEdit) await api.updateScheduleItem(existing.id, body);
+            else await api.addScheduleItem(body);
+            await loadAllData();
+            close();
+            render();
+            ui.toast(isEdit ? 'Занятие обновлено' : 'Занятие добавлено!', 'success');
+          } catch (err) {
+            document.getElementById('modal-sched-err').textContent = err.message;
+          }
+        };
+      },
+    });
+  }
+
+  function openSubjectModal(existing = null) {
+    let color = existing?.color || COLOR_PRESETS[0];
+    const isEdit = Boolean(existing);
+
+    const close = ui.openModal({
+      title: isEdit ? 'Редактировать предмет' : 'Новый предмет',
+      bodyHtml: `
+        <form id="modal-subj-form">
+          <div class="form-group">
+            <label class="form-label">Название предмета</label>
+            <input class="form-input" name="title" value="${esc(existing?.title || '')}" placeholder="Например, Математика" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Преподаватель</label>
+            <input class="form-input" name="teacher" value="${esc(existing?.teacher || '')}" placeholder="ФИО преподавателя (необязательно)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Цвет предмета</label>
+            <div class="color-swatches" id="subj-swatches">
+              ${COLOR_PRESETS.map((c) => `<button type="button" class="color-swatch ${c === color ? 'active' : ''}" style="background:${c}" data-color="${c}"></button>`).join('')}
+            </div>
+          </div>
+          <div id="modal-subj-err" class="form-error"></div>
+        </form>
+      `,
+      footerHtml: `
+        <button type="button" class="btn btn-secondary" id="msub-cancel">Отмена</button>
+        <button type="submit" form="modal-subj-form" class="btn btn-primary">Сохранить</button>
+      `,
+      onMount: () => {
+        document.getElementById('msub-cancel').onclick = close;
+        document.querySelectorAll('#subj-swatches [data-color]').forEach((btn) => {
+          btn.onclick = () => {
+            color = btn.dataset.color;
+            document.querySelectorAll('#subj-swatches [data-color]').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+          };
+        });
+        document.getElementById('modal-subj-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const f = e.target;
+          try {
+            if (isEdit) await api.updateSubject(existing.id, { title: f.title.value, teacher: f.teacher.value, color });
+            else await api.createSubject({ title: f.title.value, teacher: f.teacher.value, color });
+            await loadAllData();
+            close();
+            render();
+            ui.toast(isEdit ? 'Предмет обновлён' : 'Предмет добавлен!', 'success');
+          } catch (err) {
+            document.getElementById('modal-subj-err').textContent = err.message;
+          }
+        };
+      },
+    });
+  }
+
+  function openCategoryModal(existing = null) {
+    let color = existing?.color || COLOR_PRESETS[2];
+    const isEdit = Boolean(existing);
+
+    const close = ui.openModal({
+      title: isEdit ? 'Редактировать категорию' : 'Новая категория',
+      bodyHtml: `
+        <form id="modal-cat-form">
+          <div class="form-group">
+            <label class="form-label">Название категории</label>
+            <input class="form-input" name="name" value="${esc(existing?.name || '')}" placeholder="Например, Курсовая" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Цвет метки</label>
+            <div class="color-swatches" id="cat-swatches">
+              ${COLOR_PRESETS.map((c) => `<button type="button" class="color-swatch ${c === color ? 'active' : ''}" style="background:${c}" data-color="${c}"></button>`).join('')}
+            </div>
+          </div>
+          <div id="modal-cat-err" class="form-error"></div>
+        </form>
+      `,
+      footerHtml: `
+        <button type="button" class="btn btn-secondary" id="mcat-cancel">Отмена</button>
+        <button type="submit" form="modal-cat-form" class="btn btn-primary">Сохранить</button>
+      `,
+      onMount: () => {
+        document.getElementById('mcat-cancel').onclick = close;
+        document.querySelectorAll('#cat-swatches [data-color]').forEach((btn) => {
+          btn.onclick = () => {
+            color = btn.dataset.color;
+            document.querySelectorAll('#cat-swatches [data-color]').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+          };
+        });
+        document.getElementById('modal-cat-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const f = e.target;
+          try {
+            if (isEdit) await api.updateCategory(existing.id, { name: f.name.value, color });
+            else await api.createCategory({ name: f.name.value, color });
+            await loadAllData();
+            close();
+            render();
+            ui.toast(isEdit ? 'Категория обновлена' : 'Категория создана!', 'success');
+          } catch (err) {
+            document.getElementById('modal-cat-err').textContent = err.message;
+          }
+        };
+      },
+    });
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  function bindShellEvents() {
+    document.querySelectorAll('[data-nav]').forEach((el) => {
+      el.onclick = async (e) => {
+        e.preventDefault();
+        state.route = el.dataset.nav;
+        state.notifOpen = false;
+        if (state.route === 'stats') await loadStats();
+        render();
+      };
+    });
+
+    document.getElementById('btn-quick-theme').onclick = async () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      state.settings.theme = next;
+      ui.applyTheme(next);
+      render();
+      try {
+        await api.updateSettings({ theme: next });
+        api.setCache('settings', state.settings);
+      } catch {
+        // ignore
+      }
+    };
+
+    document.getElementById('btn-notif-toggle').onclick = (e) => {
+      e.stopPropagation();
+      state.notifOpen = !state.notifOpen;
+      render();
+    };
+
+    const readAllBtn = document.getElementById('btn-notif-read');
+    if (readAllBtn) {
+      readAllBtn.onclick = async () => {
+        await api.markNotificationsRead();
+        state.notifications.forEach((n) => (n.isRead = true));
+        render();
+      };
+    }
+
+    document.getElementById('sp-fab-add').onclick = () => {
+      if (state.route === 'schedule') openScheduleModal();
+      else if (state.route === 'subjects') openSubjectModal();
+      else openTaskModal();
+    };
+
+    // Pomodoro Focus Timer
+    const pomoToggle = document.getElementById('sp-pomo-toggle');
+    const pomoReset = document.getElementById('sp-pomo-reset');
+    if (pomoToggle) {
+      pomoToggle.onclick = () => {
+        if (state.pomodoro.running) {
+          clearInterval(state.pomodoro.timer);
+          state.pomodoro.running = false;
+        } else {
+          state.pomodoro.running = true;
+          state.pomodoro.timer = setInterval(() => {
+            if (state.pomodoro.seconds > 0) {
+              state.pomodoro.seconds--;
+              const clock = document.getElementById('sp-pomo-clock');
+              if (clock) clock.textContent = formatMinutesClock(state.pomodoro.seconds);
+            } else {
+              clearInterval(state.pomodoro.timer);
+              state.pomodoro.running = false;
+              ui.launchConfetti();
+              ui.toast('Фокус-сессия 25 минут завершена! Сделайте перерыв.', 'success', { duration: 6000 });
+              render();
+            }
+          }, 1000);
+        }
+        render();
+      };
+    }
+    if (pomoReset) {
+      pomoReset.onclick = () => {
+        clearInterval(state.pomodoro.timer);
+        state.pomodoro.running = false;
+        state.pomodoro.seconds = 25 * 60;
+        render();
+      };
+    }
+  }
+
+  function bindPageEvents() {
+    // Task toggle / edit / delete (shared across Today, Schedule, Tasks)
+    document.querySelectorAll('[data-toggle-task]').forEach((btn) => {
+      btn.onclick = async (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.toggleTask;
+        const task = state.tasks.find((t) => t.id === id);
+        if (!task) return;
+        const wasDone = task.status === 'done';
+        try {
+          if (wasDone) {
+            await api.reopenTask(id);
+            await loadAllData();
+            render();
+            ui.toast('Задание возвращено в работу', 'info');
+          } else {
+            await api.markTaskDone(id);
+            await loadAllData();
+            ui.launchConfetti();
+            render();
+            ui.toast(`Выполнено: ${task.title}`, 'success', {
+              undoLabel: 'Отменить',
+              onUndo: async () => {
+                await api.reopenTask(id);
+                await loadAllData();
+                render();
+              },
+            });
+          }
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
+      };
+    });
+
+    document.querySelectorAll('[data-edit-task]').forEach((el) => {
+      el.onclick = (e) => {
+        e.stopPropagation();
+        const task = state.tasks.find((t) => t.id === el.dataset.editTask);
+        if (task) openTaskModal(task);
+      };
+    });
+
+    document.querySelectorAll('[data-del-task]').forEach((btn) => {
+      btn.onclick = async (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.delTask;
+        const ok = await ui.confirmModal({
+          title: 'Удалить задание?',
+          text: 'Задание и все его напоминания будут удалены безвозвратно.',
+        });
+        if (!ok) return;
+        try {
+          await api.deleteTask(id);
+          await loadAllData();
+          render();
+          ui.toast('Задание удалено', 'info');
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
+      };
+    });
+
+    // Today actions
+    const b1 = document.getElementById('btn-today-add-task');
+    if (b1) b1.onclick = () => openTaskModal();
+    const b2 = document.getElementById('btn-today-add-class');
+    if (b2) b2.onclick = () => openScheduleModal();
+    const b3 = document.getElementById('btn-empty-add-task');
+    if (b3) b3.onclick = () => openTaskModal();
+    const b4 = document.getElementById('btn-empty-add-class');
+    if (b4) b4.onclick = () => openScheduleModal();
+
+    // Schedule actions
+    const schedAdd = document.getElementById('btn-sched-add');
+    if (schedAdd) schedAdd.onclick = () => openScheduleModal();
+
+    document.querySelectorAll('[data-pick-day]').forEach((btn) => {
+      btn.onclick = () => {
+        state.selectedDate = btn.dataset.pickDay;
+        render();
+      };
+    });
+
+    const shiftWeek = async (deltaDays) => {
+      const base = new Date((state.weekSchedule?.weekStart || state.selectedDate) + 'T00:00:00');
+      base.setDate(base.getDate() + deltaDays);
+      state.selectedDate = ui.toDateKey(base);
+      state.weekSchedule = await api.getWeekSchedule(state.selectedDate);
+      render();
+    };
+    const wPrev = document.getElementById('btn-week-prev');
+    if (wPrev) wPrev.onclick = () => shiftWeek(-7);
+    const wNext = document.getElementById('btn-week-next');
+    if (wNext) wNext.onclick = () => shiftWeek(7);
+    const wToday = document.getElementById('btn-week-today');
+    if (wToday) wToday.onclick = async () => {
+      state.selectedDate = ui.toDateKey(new Date());
+      state.weekSchedule = await api.getWeekSchedule(state.selectedDate);
+      render();
+    };
+
+    document.querySelectorAll('[data-edit-sched]').forEach((el) => {
+      el.onclick = () => {
+        const allClasses = (state.weekSchedule?.days || []).flatMap((d) => d.classes);
+        const found = allClasses.find((c) => c.id === el.dataset.editSched);
+        if (found) openScheduleModal(found);
+      };
+    });
+
+    document.querySelectorAll('[data-del-sched]').forEach((btn) => {
+      btn.onclick = async () => {
+        const ok = await ui.confirmModal({
+          title: 'Удалить занятие?',
+          text: 'Занятие будет удалено из расписания.',
+        });
+        if (!ok) return;
+        await api.deleteScheduleItem(btn.dataset.delSched);
+        await loadAllData();
+        render();
+        ui.toast('Занятие удалено', 'info');
+      };
+    });
+
+    // Tasks page filters
+    const tAdd = document.getElementById('btn-tasks-add');
+    if (tAdd) tAdd.onclick = () => openTaskModal();
+    const tEmpty = document.getElementById('btn-tasks-empty-add');
+    if (tEmpty) tEmpty.onclick = () => openTaskModal();
+
+    document.querySelectorAll('[data-status-chip]').forEach((btn) => {
+      btn.onclick = () => {
+        state.taskFilter.status = btn.dataset.statusChip;
+        render();
+      };
+    });
+
+    const searchInput = document.getElementById('task-search-input');
+    if (searchInput) {
+      searchInput.oninput = (e) => {
+        state.taskFilter.search = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const nextInp = document.getElementById('task-search-input');
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.setSelectionRange(pos, pos);
+        }
+      };
+    }
+
+    const subjFilter = document.getElementById('task-subject-filter');
+    if (subjFilter) {
+      subjFilter.onchange = (e) => { state.taskFilter.subjectId = e.target.value; render(); };
+    }
+    const catFilter = document.getElementById('task-category-filter');
+    if (catFilter) {
+      catFilter.onchange = (e) => { state.taskFilter.categoryId = e.target.value; render(); };
+    }
+
+    // Subjects & Categories
+    const sAdd = document.getElementById('btn-subj-add');
+    if (sAdd) sAdd.onclick = () => openSubjectModal();
+    const sEmptyAdd = document.getElementById('btn-subj-empty-add');
+    if (sEmptyAdd) sEmptyAdd.onclick = () => openSubjectModal();
+    const cAdd = document.getElementById('btn-cat-add');
+    if (cAdd) cAdd.onclick = () => openCategoryModal();
+
+    document.querySelectorAll('[data-edit-subj]').forEach((btn) => {
+      btn.onclick = () => {
+        const s = state.subjects.find((item) => item.id === btn.dataset.editSubj);
+        if (s) openSubjectModal(s);
+      };
+    });
+
+    document.querySelectorAll('[data-del-subj]').forEach((btn) => {
+      btn.onclick = async () => {
+        const id = btn.dataset.delSubj;
+        try {
+          await api.deleteSubject(id, false);
+          await loadAllData();
+          render();
+          ui.toast('Предмет удалён', 'info');
+        } catch (err) {
+          if (err.status === 409 && err.details?.requiresConfirmation) {
+            const ok = await ui.confirmModal({
+              title: 'Подтвердите удаление предмета',
+              text: `${err.message} Все связанные задания и занятия также будут удалены.`,
+            });
+            if (!ok) return;
+            await api.deleteSubject(id, true);
+            await loadAllData();
+            render();
+            ui.toast('Предмет и связанные записи удалены', 'info');
+          } else {
+            ui.toast(err.message, 'error');
+          }
+        }
+      };
+    });
+
+    document.querySelectorAll('[data-edit-cat]').forEach((btn) => {
+      btn.onclick = () => {
+        const c = state.categories.find((item) => item.id === btn.dataset.editCat);
+        if (c) openCategoryModal(c);
+      };
+    });
+
+    document.querySelectorAll('[data-del-cat]').forEach((btn) => {
+      btn.onclick = async () => {
+        const ok = await ui.confirmModal({
+          title: 'Удалить категорию?',
+          text: 'Задания останутся в списке, но у них очистится метка категории.',
+        });
+        if (!ok) return;
+        await api.deleteCategory(btn.dataset.delCat);
+        await loadAllData();
+        render();
+        ui.toast('Категория удалена', 'info');
+      };
+    });
+
+    // Stats period
+    document.querySelectorAll('[data-stats-period]').forEach((btn) => {
+      btn.onclick = async () => {
+        state.statsPeriod = btn.dataset.statsPeriod;
+        await loadStats();
+        render();
+      };
+    });
+
+    const statsApply = document.getElementById('btn-stats-apply');
+    if (statsApply) {
+      statsApply.onclick = async () => {
+        state.statsCustomFrom = document.getElementById('stats-from').value;
+        state.statsCustomTo = document.getElementById('stats-to').value;
+        await loadStats();
+        render();
+      };
+    }
+
+    // Settings
+    const logoutBtn = document.getElementById('btn-logout');
+    if (logoutBtn) {
+      logoutBtn.onclick = async () => {
+        try { await api.logout(); } catch { /* ignore */ }
+        stopSse();
+        api.setToken(null);
+        api.clearCache();
+        state.user = null;
+        render();
+      };
+    }
+
+    const profForm = document.getElementById('form-profile');
+    if (profForm) {
+      profForm.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const res = await api.updateProfile({ name: e.target.name.value });
+          state.user = res.user;
+          api.setCache('user', state.user);
+          render();
+          ui.toast('Профиль обновлён', 'success');
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
+      };
+    }
+
+    const passForm = document.getElementById('form-password');
+    if (passForm) {
+      passForm.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          await api.changePassword({
+            oldPassword: e.target.oldPassword.value,
+            newPassword: e.target.newPassword.value,
+          });
+          e.target.reset();
+          ui.toast('Пароль успешно изменён', 'success');
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
+      };
+    }
+
+    let pickedTheme = state.settings.theme;
+    document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+      btn.onclick = () => {
+        pickedTheme = btn.dataset.themePick;
+        state.settings.theme = pickedTheme;
+        ui.applyTheme(pickedTheme);
+        document.querySelectorAll('[data-theme-pick]').forEach((b) => b.classList.remove('active-primary'));
+        btn.classList.add('active-primary');
+      };
+    });
+
+    const settingsForm = document.getElementById('form-settings');
+    if (settingsForm) {
+      settingsForm.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const updated = await api.updateSettings({
+            theme: pickedTheme,
+            defaultRemindMin: Number(e.target.defaultRemindMin.value),
+            notifyEnabled: e.target.notifyEnabled.checked,
+          });
+          state.settings = updated;
+          api.setCache('settings', updated);
+          ui.applyTheme(updated.theme);
+          ui.toast('Настройки сохранены', 'success');
+        } catch (err) {
+          ui.toast(err.message, 'error');
+        }
+      };
+    }
+
+    const pushBtn = document.getElementById('btn-enable-browser-push');
+    if (pushBtn) {
+      pushBtn.onclick = async () => {
+        if (!('Notification' in window)) {
+          ui.toast('Ваш браузер не поддерживает системные уведомления', 'error');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          ui.toast('Уведомления в браузере разрешены!', 'success');
+          new Notification('StudyPlanner', { body: 'Уведомления о дедлайнах успешно включены.' });
+        } else {
+          ui.toast('Доступ к уведомлениям не предоставлен', 'error');
+        }
+      };
+    }
+  }
+
+  document.addEventListener('click', () => {
+    if (state.notifOpen) {
+      state.notifOpen = false;
+      render();
+    }
+  });
+
+  bootstrap();
+})(window);
+
+  </script>
+</body>
+</html>
