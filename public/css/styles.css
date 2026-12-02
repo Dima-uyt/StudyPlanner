@@ -356,7 +356,7 @@ a {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px 4px 4px;
+  padding: 4px;
   border-radius: var(--radius-pill);
   background: var(--bg-subtle);
   min-height: 42px;
@@ -390,6 +390,9 @@ a {
 }
 
 @media (min-width: 640px) {
+  .user-pill {
+    padding: 4px 12px 4px 4px;
+  }
   .user-name-label {
     display: inline;
   }
@@ -1223,10 +1226,12 @@ a {
 
 .week-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(145px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(7, minmax(112px, 1fr));
+  gap: 8px;
   overflow-x: auto;
   padding-bottom: 8px;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
 }
 
 .week-col {
